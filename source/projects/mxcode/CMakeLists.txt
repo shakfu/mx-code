@@ -1,0 +1,53 @@
+# mxcode: the shared editor, as libraries for the language externals.
+#   mxcode_core  headless: editor, palette, completion, syntax base
+#   mxcode_max   jbox glue (max/), links mxcode_core
+# Not an external itself: no max-pretarget.
+
+file(GLOB MXCODE_CORE_SOURCES CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/*.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/syntax/*.cpp)
+add_library(mxcode_core STATIC ${MXCODE_CORE_SOURCES})
+# Includes read "mxcode/core/editor.h".
+target_include_directories(mxcode_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(mxcode_core PUBLIC mxcode_treesitter)
+set_target_properties(mxcode_core PROPERTIES
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON POSITION_INDEPENDENT_CODE ON)
+target_compile_options(mxcode_core PRIVATE -Wall -Wextra -Wno-unused-parameter)
+
+# jbox glue: Max headers only, Max symbols resolve when an external links it.
+set(MXCODE_MAX_INCLUDES ${MAX_SDK_BASE}/c74support/max-includes)
+file(GLOB MXCODE_MAX_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/max/*.cpp)
+if (APPLE)
+    enable_language(OBJCXX)
+    file(GLOB MXCODE_PLATFORM_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/max/platform/*.mm)
+elseif (WIN32)
+    file(GLOB MXCODE_PLATFORM_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/max/platform/*_win.cpp)
+endif ()
+add_library(mxcode_max STATIC
+    ${MXCODE_MAX_SOURCES}
+    ${MXCODE_PLATFORM_SOURCES}
+    # UI boxes need the symbols jpatcher_syms_init() fills.
+    ${MXCODE_MAX_INCLUDES}/common/jpatcher_syms.c)
+target_include_directories(mxcode_max PUBLIC ${MXCODE_MAX_INCLUDES})
+target_link_libraries(mxcode_max PUBLIC mxcode_core)
+set_target_properties(mxcode_max PROPERTIES
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON POSITION_INDEPENDENT_CODE ON)
+# The `(method)` casts of class_addmethod trip -Wcast-function-type-mismatch.
+target_compile_options(mxcode_max PRIVATE
+    $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wall -Wextra -Wno-unused-parameter -Wno-cast-function-type-mismatch>)
+if (APPLE)
+    target_link_libraries(mxcode_max PUBLIC "-framework AppKit" "-weak_framework UniformTypeIdentifiers")
+elseif (WIN32)
+    target_compile_definitions(mxcode_max PUBLIC MAXAPI_USE_MSCRT WIN_VERSION _USE_MATH_DEFINES)
+endif ()
+
+# Test grammar for TsSyntax; regenerate with `make grammar`.
+add_library(mxcode_test_grammar STATIC tests/grammar/src/parser.c)
+target_include_directories(mxcode_test_grammar PRIVATE tests/grammar/src)
+target_compile_options(mxcode_test_grammar PRIVATE -w)
+
+file(GLOB MXCODE_TESTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*_test.cpp)
+add_executable(mxcode_tests tests/main.cpp ${MXCODE_TESTS})
+target_link_libraries(mxcode_tests PRIVATE mxcode_core mxcode_test_grammar)
+set_target_properties(mxcode_tests PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+add_test(NAME mxcode_tests COMMAND mxcode_tests)
