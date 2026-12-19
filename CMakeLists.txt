@@ -17,6 +17,7 @@ endif ()
 # Warning flags for project code. MXCODE_MAX_WARNINGS also silences the
 # `(method)` casts of class_addmethod, which only Clang reports.
 if (MSVC)
+    add_compile_definitions(_CRT_SECURE_NO_WARNINGS) # C4996 on getenv
     set(MXCODE_WARNINGS /W3)
     set(MXCODE_MAX_WARNINGS /W3)
 else ()

@@ -37,7 +37,8 @@ target_compile_options(mxcode_max PRIVATE
 if (APPLE)
     target_link_libraries(mxcode_max PUBLIC "-framework AppKit" "-weak_framework UniformTypeIdentifiers")
 elseif (WIN32)
-    target_compile_definitions(mxcode_max PUBLIC MAXAPI_USE_MSCRT WIN_VERSION _USE_MATH_DEFINES)
+    # NOMINMAX: the SDK includes windows.h, whose min/max macros break std::min/std::max.
+    target_compile_definitions(mxcode_max PUBLIC MAXAPI_USE_MSCRT WIN_VERSION _USE_MATH_DEFINES NOMINMAX)
 endif ()
 
 # Test grammar for TsSyntax; regenerate with `make grammar`.
