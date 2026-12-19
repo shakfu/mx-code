@@ -8,11 +8,11 @@
 #include "core/python_env.h"
 #include "mxcode/core/paths.h"
 #include "lsp/client.h"
+#include "lsp/process.h"
 #include "py_syntax.h"
 
-#include <unistd.h>
-
 #include <cstdlib>
+#include <filesystem>
 #include <memory>
 #include <unordered_set>
 
@@ -35,10 +35,7 @@ static std::unordered_set<long> &py_boxes() {
 }
 
 static std::string dirname_of(const std::string &path) {
-	const size_t k = path.rfind('/');
-	if (k == std::string::npos)
-		return "";
-	return k == 0 ? "/" : path.substr(0, k);
+	return std::filesystem::path(path).parent_path().generic_string();
 }
 
 /* py.mxo: where the loaded py class came from, else beside py_code.mxo. Same
@@ -46,7 +43,12 @@ static std::string dirname_of(const std::string &path) {
 static std::string py_bundle() {
 	t_class *c = class_findbyname(CLASS_BOX, gensym("py"));
 	char out[MAX_PATH_CHARS] = "";
-	if (path_toabsolutesystempath(class_getpath(c ? c : s_class), "py.mxo", out) != MAX_ERR_NONE)
+#ifdef WIN_VERSION
+	const char *name = "py.mxe64";
+#else
+	const char *name = "py.mxo";
+#endif
+	if (path_toabsolutesystempath(class_getpath(c ? c : s_class), name, out) != MAX_ERR_NONE)
 		return "";
 	return out;
 }
@@ -97,11 +99,12 @@ Python::Python(t_mxcode *x) : Language(x) {
 	px()->lsp = gensym("auto");
 	mSyncClock = (t_clock *)clock_new(x, (method)sync_tick);
 	mSigClock = (t_clock *)clock_new(x, (method)sig_tick);
-	const char *tmp = getenv("TMPDIR");
-	std::string dir = tmp && *tmp ? tmp : "/tmp/";
-	if (dir.back() != '/')
-		dir += '/';
-	mTmpPath = dir + "py_code/" + std::to_string((long)getpid()) + "-" + std::to_string(x->st->id) + ".py";
+	std::error_code ec;
+	std::filesystem::path dir = std::filesystem::temp_directory_path(ec);
+	if (ec)
+		dir = ".";
+	const std::string name = std::to_string(lsp::current_pid()) + "-" + std::to_string(x->st->id) + ".py";
+	mTmpPath = (dir / "py_code" / name).generic_string();
 	py_boxes().insert(x->st->id);
 
 	std::vector<CompletionItem> vocab;
@@ -287,9 +290,9 @@ void Python::lsp_open() {
 	mShownSerial = -1;
 	mShownState = lsp::State::Stopped;
 	const std::string cmd = unquote(sym_str(px()->lsp));
-	if (!cmd.empty()) {
+	if (!cmd.empty() && lsp::supported()) {
 		const std::string file = resolve(x->file);
-		const bool abs = !file.empty() && file[0] == '/';
+		const bool abs = !file.empty() && std::filesystem::path(file).is_absolute();
 		mDoc = lsp::Document::open(cmd, abs ? dirname_of(file) : "", abs ? file : mTmpPath,
 								   pyc::bundled_python(py_bundle()));
 		mDoc->set_text(x->st->ed.text(), x->st->ed.revision());

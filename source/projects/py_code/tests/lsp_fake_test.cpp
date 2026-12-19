@@ -13,7 +13,10 @@ using namespace pyc::lsp;
 
 namespace {
 
-std::string cmd(const std::string &mode) { return "python3 '" PY_CODE_TEST_DIR "/fake_lsp.py' " + mode; }
+/* Double quotes: both sh and cmd.exe accept them. */
+std::string cmd(const std::string &mode) {
+	return "\"" PY_CODE_TEST_PYTHON "\" \"" PY_CODE_TEST_DIR "/fake_lsp.py\" " + mode;
+}
 
 template <class Pred> bool wait_for(Pred pred, double seconds = 20) {
 	const auto end = std::chrono::steady_clock::now() + std::chrono::duration<double>(seconds);
@@ -318,7 +321,11 @@ TEST(lsp_fake_init_error) {
 TEST(lsp_bad_command) {
 	auto doc = Document::open("py_code_no_such_server_xyz --stdio", "", "/tmp/py_code_fake/n.py");
 	CHECK(wait_for([&] { return doc->state() == State::Failed; }));
+#ifdef _WIN32
+	CHECK(contains(doc->error(), "status 9009")); /* cmd.exe: command not found */
+#else
 	CHECK(contains(doc->error(), "status 127"));
+#endif
 	CHECK_EQ(doc->server_name(), std::string("py_code_no_such_server_xyz --stdio"));
 	auto none = Document::open("", "", "/tmp/py_code_fake/n.py");
 	CHECK(none->state() == State::Failed);

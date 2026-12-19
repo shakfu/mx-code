@@ -12,7 +12,7 @@ target_include_directories(mxcode_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(mxcode_core PUBLIC mxcode_treesitter)
 set_target_properties(mxcode_core PROPERTIES
     CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON POSITION_INDEPENDENT_CODE ON)
-target_compile_options(mxcode_core PRIVATE -Wall -Wextra -Wno-unused-parameter)
+target_compile_options(mxcode_core PRIVATE ${MXCODE_WARNINGS})
 
 # jbox glue: Max headers only, Max symbols resolve when an external links it.
 set(MXCODE_MAX_INCLUDES ${MAX_SDK_BASE}/c74support/max-includes)
@@ -32,9 +32,8 @@ target_include_directories(mxcode_max PUBLIC ${MXCODE_MAX_INCLUDES})
 target_link_libraries(mxcode_max PUBLIC mxcode_core)
 set_target_properties(mxcode_max PROPERTIES
     CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON POSITION_INDEPENDENT_CODE ON)
-# The `(method)` casts of class_addmethod trip -Wcast-function-type-mismatch.
 target_compile_options(mxcode_max PRIVATE
-    $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wall -Wextra -Wno-unused-parameter -Wno-cast-function-type-mismatch>)
+    "$<$<COMPILE_LANGUAGE:CXX,OBJCXX>:${MXCODE_MAX_WARNINGS}>")
 if (APPLE)
     target_link_libraries(mxcode_max PUBLIC "-framework AppKit" "-weak_framework UniformTypeIdentifiers")
 elseif (WIN32)

@@ -9,6 +9,6 @@ if (APPLE)
     # Export only the entry point: vendored symbols stay private.
     target_link_libraries(${PROJECT_NAME} PRIVATE "-Wl,-exported_symbol,_ext_main")
 endif ()
-target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wno-unused-parameter)
+target_compile_options(${PROJECT_NAME} PRIVATE ${MXCODE_WARNINGS})
 
 include(${MAX_SDK_BASE}/script/max-posttarget.cmake)

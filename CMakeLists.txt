@@ -9,6 +9,24 @@ endif ()
 set(MXCODE_OSX_DEPLOYMENT_TARGET "12.0")
 set(CMAKE_OSX_DEPLOYMENT_TARGET "${MXCODE_OSX_DEPLOYMENT_TARGET}" CACHE STRING "Minimum macOS version" FORCE)
 
+# max-pretarget.cmake builds externals with /MT; the static libs must match.
+if (MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif ()
+
+# Warning flags for project code. MXCODE_MAX_WARNINGS also silences the
+# `(method)` casts of class_addmethod, which only Clang reports.
+if (MSVC)
+    set(MXCODE_WARNINGS /W3)
+    set(MXCODE_MAX_WARNINGS /W3)
+else ()
+    set(MXCODE_WARNINGS -Wall -Wextra -Wno-unused-parameter)
+    set(MXCODE_MAX_WARNINGS ${MXCODE_WARNINGS})
+    if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        list(APPEND MXCODE_MAX_WARNINGS -Wno-cast-function-type-mismatch)
+    endif ()
+endif ()
+
 enable_testing()
 
 set(MXCODE_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/source)
