@@ -23,11 +23,11 @@ link:
 	@for MAX_VERSION in $(MAX_VERSIONS); do \
 		MAX_DIR="Max $${MAX_VERSION}" ; \
 		PACKAGES="$(HOME)/Documents/$${MAX_DIR}/Packages" ; \
-		PY_PACKAGE="$${PACKAGES}/$(PKG_NAME)" ; \
+		PACKAGE="$${PACKAGES}/$(PKG_NAME)" ; \
 		if [ -d "$${PACKAGES}" ]; then \
-			echo "symlinking to $${PY_PACKAGE}" ; \
-			if ! [ -L "$${PY_PACKAGE}" ]; then \
-				ln -s "$(ROOTDIR)" "$${PY_PACKAGE}" ; \
+			echo "symlinking to $${PACKAGE}" ; \
+			if ! [ -L "$${PACKAGE}" ]; then \
+				ln -s "$(ROOTDIR)" "$${PACKAGE}" ; \
 				echo "... symlink created" ; \
 			else \
 				echo "... symlink already exists" ; \
