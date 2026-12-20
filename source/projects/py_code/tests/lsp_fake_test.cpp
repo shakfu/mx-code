@@ -325,7 +325,7 @@ TEST(lsp_bad_command) {
 	auto doc = Document::open("py_code_no_such_server_xyz --stdio", "", "/tmp/py_code_fake/n.py");
 	CHECK(wait_for([&] { return doc->state() == State::Failed; }));
 #ifdef _WIN32
-	CHECK_HAS(doc->error(), "status 9009"); /* cmd.exe: command not found */
+	CHECK_HAS(doc->error(), "is not recognized"); /* cmd.exe's stderr; it exits with status 1 */
 #else
 	CHECK_HAS(doc->error(), "status 127");
 #endif
