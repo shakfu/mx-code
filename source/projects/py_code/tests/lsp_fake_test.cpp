@@ -37,6 +37,9 @@ void settle(int ms) {
 
 bool contains(const std::string &s, const std::string &part) { return s.find(part) != std::string::npos; }
 
+/* On failure, prints the whole of `s`. */
+#define CHECK_HAS(s, part) CHECK_EQ(contains((s), (part)) ? std::string(part) : (s), std::string(part))
+
 bool ready(const std::shared_ptr<Document> &d) { return wait_for([&] { return d->state() == State::Ready; }); }
 
 /* Every child reaped; with `objects`, every Process freed too (no Document holds one). */
@@ -166,7 +169,7 @@ TEST(lsp_fake_session) {
 	CHECK(doc->complete(4, [&](int, std::vector<mxc::CompletionItem>) { ++first; }));
 	CHECK(doc->complete(4, [&](int, std::vector<mxc::CompletionItem>) { ++second; }));
 	CHECK(wait_for([&] { return second == 1; }));
-	CHECK(contains(doc->error(), "late")); /* the first reply was processed before the second */
+	CHECK_HAS(doc->error(), "late"); /* the first reply was processed before the second */
 	CHECK_EQ(first, 0);
 
 	/* Stale revision: the callback reports the revision (and text) it answered for. */
@@ -296,8 +299,8 @@ TEST(lsp_fake_crash) {
 	auto doc = Document::open(cmd("crash"), "", "/tmp/py_code_fake/crash.py");
 	doc->set_text("x", 1);
 	CHECK(wait_for([&] { return doc->state() == State::Failed; }));
-	CHECK(contains(doc->error(), "status 3"));
-	CHECK(contains(doc->error(), "fatal: boom")); /* stderr tail */
+	CHECK_HAS(doc->error(), "status 3");
+	CHECK_HAS(doc->error(), "fatal: boom"); /* stderr tail */
 	CHECK(!doc->complete(0, [](int, std::vector<mxc::CompletionItem>) {}));
 	doc->set_text("y", 2); /* harmless */
 
@@ -313,7 +316,7 @@ TEST(lsp_fake_crash) {
 TEST(lsp_fake_init_error) {
 	auto doc = Document::open(cmd("init-error"), "", "/tmp/py_code_fake/e.py");
 	CHECK(wait_for([&] { return doc->state() == State::Failed; }));
-	CHECK(contains(doc->error(), "initialize failed: nope"));
+	CHECK_HAS(doc->error(), "initialize failed: nope");
 	doc.reset();
 	CHECK(no_processes());
 }
@@ -322,9 +325,9 @@ TEST(lsp_bad_command) {
 	auto doc = Document::open("py_code_no_such_server_xyz --stdio", "", "/tmp/py_code_fake/n.py");
 	CHECK(wait_for([&] { return doc->state() == State::Failed; }));
 #ifdef _WIN32
-	CHECK(contains(doc->error(), "status 9009")); /* cmd.exe: command not found */
+	CHECK_HAS(doc->error(), "status 9009"); /* cmd.exe: command not found */
 #else
-	CHECK(contains(doc->error(), "status 127"));
+	CHECK_HAS(doc->error(), "status 127");
 #endif
 	CHECK_EQ(doc->server_name(), std::string("py_code_no_such_server_xyz --stdio"));
 	auto none = Document::open("", "", "/tmp/py_code_fake/n.py");

@@ -6,6 +6,9 @@
 #include "mxcode/core/palette.h"
 #include "mxcode/syntax/ts_syntax.h"
 
+#include <tree_sitter/api.h>
+
+#include <cstdlib>
 #include <cstring>
 
 extern "C" const struct TSLanguage *tree_sitter_mini(void);
@@ -35,6 +38,43 @@ static string show_tokens(TsSyntax &s, int line) {
 		o += string(role_name(t.role)) + ":" + s.text().substr((size_t)(ls + t.col), (size_t)t.length);
 	}
 	return o;
+}
+
+/* The C API alone, without TsSyntax: tells a library failure from ours. */
+TEST(ts_raw_query_matches) {
+	const char *src = "(a 7 b)";
+	TSParser *parser = ts_parser_new();
+	CHECK(ts_parser_set_language(parser, tree_sitter_mini()));
+	TSTree *tree = ts_parser_parse_string(parser, nullptr, src, (uint32_t)std::strlen(src));
+	const TSNode root = ts_tree_root_node(tree);
+	char *sexp = ts_node_string(root);
+	CHECK_EQ(string(sexp), string("(source_file (list (identifier) (number) (identifier)))"));
+	std::free(sexp);
+
+	const char *q = "(identifier) @x";
+	uint32_t err_offset = 0;
+	TSQueryError err = TSQueryErrorNone;
+	TSQuery *query = ts_query_new(tree_sitter_mini(), q, (uint32_t)std::strlen(q), &err_offset, &err);
+	CHECK(query != nullptr);
+	CHECK_EQ(ts_query_pattern_count(query), 1u);
+	CHECK_EQ(ts_query_capture_count(query), 1u);
+	auto count = [&](bool ranged) {
+		TSQueryCursor *c = ts_query_cursor_new();
+		if (ranged)
+			ts_query_cursor_set_byte_range(c, 0, (uint32_t)std::strlen(src));
+		ts_query_cursor_exec(c, query, root);
+		int n = 0;
+		TSQueryMatch m;
+		while (ts_query_cursor_next_match(c, &m))
+			++n;
+		ts_query_cursor_delete(c);
+		return n;
+	};
+	CHECK_EQ(count(false), 2);
+	CHECK_EQ(count(true), 2);
+	ts_query_delete(query);
+	ts_tree_delete(tree);
+	ts_parser_delete(parser);
 }
 
 TEST(ts_query_compiles) {
