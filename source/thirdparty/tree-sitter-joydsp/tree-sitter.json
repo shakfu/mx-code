@@ -1,0 +1,15 @@
+{
+  "grammars": [
+    {
+      "name": "joydsp",
+      "scope": "source.joydsp",
+      "path": ".",
+      "file-types": ["dsp"]
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "libdsp RPN dialect"
+  }
+}

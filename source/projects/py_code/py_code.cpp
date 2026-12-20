@@ -71,7 +71,7 @@ class Python : public Language {
 	void on_file_changed() override { lsp_open(); }
 	void on_edit() override;
 	void on_move() override;
-	void on_text_reset() override { mSig = lsp::Signature(); }
+	void on_text_reset(const std::string &) override { mSig = lsp::Signature(); }
 
 	void lsp_open();
 	void lsp_check();

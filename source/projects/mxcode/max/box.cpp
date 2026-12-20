@@ -187,6 +187,16 @@ void Language::emit(const std::string &code, const EvalSpan &span, EvalMode mode
 	outlet_anything((t_outlet *)x->outlet, gensym(s_spec.eval_selector), 1, &a);
 }
 
+std::vector<Mark> Language::marks() {
+	State &st = *x->st;
+	if (mErrorsRev != st.ed.revision()) {
+		syntax().update(st.ed.text(), st.ed.revision());
+		mErrors = syntax().errors();
+		mErrorsRev = st.ed.revision();
+	}
+	return mErrors;
+}
+
 std::string Language::title_right() { return s_spec.label; }
 std::string Language::title_name() { return basename_of(sym_str(x->file)); }
 std::string Language::hint() { return s_spec.hint; }
@@ -495,7 +505,7 @@ void mxc::evaluate(t_mxcode *x, EvalMode mode, int action) {
 
 /* ---- files ---- */
 
-static void reset_text(t_mxcode *x, const std::string &text) {
+static void reset_text(t_mxcode *x, const std::string &text, const std::string &path) {
 	State &st = *x->st;
 	st.ed.reset(normalize_newlines(text));
 	st.comp.close();
@@ -503,7 +513,7 @@ static void reset_text(t_mxcode *x, const std::string &text) {
 	st.hscroll = 0;
 	st.goal = -1;
 	st.blinking = false;
-	x->lang->on_text_reset();
+	x->lang->on_text_reset(path);
 }
 
 /* Reads @file into the editor; on failure the document is unchanged. */
@@ -514,7 +524,7 @@ static bool load_file(t_mxcode *x) {
 		object_error((t_object *)x, "cannot read %s", path.c_str());
 		return false;
 	}
-	reset_text(x, text);
+	reset_text(x, text, path);
 	return true;
 }
 
@@ -557,7 +567,7 @@ void mxc::menu_load(t_mxcode *x) {
 		object_error((t_object *)x, "cannot read %s", path.c_str());
 		return;
 	}
-	reset_text(x, text);
+	reset_text(x, text, path);
 	x->st->write_pending = false;
 	set_dirty(x);
 	set_file_quiet(x, path);

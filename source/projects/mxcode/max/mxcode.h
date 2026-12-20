@@ -117,7 +117,9 @@ class Language {
 	virtual Syntax &syntax() = 0;
 
 	/* Runs before the editor's own keys; true = handled. Default:
-	 * Cmd-Shift-Return document, Cmd-Return block, Shift-Return line. */
+	 * Cmd-Shift-Return document, Cmd-Return block, Shift-Return line, all
+	 * with action 0. An override adds keys and returns Language::key() for
+	 * the rest, so the common bindings stay the same in every adapter. */
 	virtual bool key(long keycode, bool cmd, bool shift, bool alt);
 
 	/* Sends evaluated code. `action` is the value given to evaluate().
@@ -125,7 +127,8 @@ class Language {
 	virtual void emit(const std::string &code, const EvalSpan &span, EvalMode mode, int action);
 
 	/* Title bar: right-aligned label (default Spec::label), left name (default
-	 * the @file base name). Empty-document hint (default Spec::hint). */
+	 * the @file base name). Empty-document hint (default Spec::hint), one
+	 * row per '\n'. */
 	virtual std::string title_right();
 	virtual std::string title_name();
 	virtual std::string hint();
@@ -134,8 +137,8 @@ class Language {
 	 * mark on the caret line. */
 	virtual std::vector<StatusPart> status() { return {}; }
 
-	/* Diagnostics, underlined. Default none. */
-	virtual std::vector<Mark> marks() { return {}; }
+	/* Diagnostics, underlined. Default: syntax().errors(), cached per revision. */
+	virtual std::vector<Mark> marks();
 
 	/* Completion. `trigger_char`: a non-word byte that opens completion when
 	 * typed (Python's '.'). `complete(true)` is that case; `complete(false)` is
@@ -155,11 +158,16 @@ class Language {
 	virtual void on_ready() {}        /* end of new(), saved text and @file loaded */
 	virtual void on_edit() {}         /* text changed */
 	virtual void on_move() {}         /* caret or selection moved, text unchanged */
-	virtual void on_text_reset() {}   /* document replaced (file load) */
+	virtual void on_text_reset(const std::string &path) {} /* document replaced by the file at `path` */
 	virtual void on_file_changed() {} /* @file set after new() */
 
   protected:
 	t_mxcode *x;
+	void invalidate_marks() { mErrorsRev = -1; } /* after a grammar change */
+
+  private:
+	std::vector<Mark> mErrors;
+	int mErrorsRev = -1;
 };
 
 std::array<const char *, RoleCount> default_color_attrs(); /* "bgcolor", ..., "warningcolor" */

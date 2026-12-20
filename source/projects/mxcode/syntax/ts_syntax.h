@@ -7,7 +7,8 @@
  * From that tree it answers:
  *
  *   - highlight tokens from a query, cached per line per revision. Capture
- *     names map to palette roles; `#match?`, `#eq?` and `#any-of?` hold.
+ *     names map to palette roles, or to `classify()`; `#match?`, `#eq?` and
+ *     `#any-of?` hold.
  *     Overlaps: the smaller node wins, then the later pattern;
  *   - bracket pairs among real bracket leaves (those in strings or comments
  *     are not leaves of type "(" etc., so they never match);
@@ -34,8 +35,10 @@ struct TSNode;
 
 namespace mxc {
 
-/* Query capture name -> palette Role. Unlisted captures are ignored. */
+/* Query capture name -> palette Role. Unlisted captures are ignored.
+ * kRoleByText defers the role to TsSyntax::classify. */
 using CaptureRoles = std::vector<std::pair<std::string, int>>;
+constexpr int kRoleByText = -2;
 
 /* "default" -> RoleText, then every palette role by its name ("keyword", ...). */
 const CaptureRoles &default_capture_roles();
@@ -73,6 +76,10 @@ class TsSyntax : public Syntax {
 
 	/* Comment nodes are skipped by Block evaluation. Default: type contains "comment". */
 	virtual bool is_comment(const char *type) const;
+
+	/* Role of a capture mapped to kRoleByText, from its bytes [start, end) of
+	 * text(). Joy classifies names by vocabulary. Default RoleText. */
+	virtual int classify(int start, int end);
 
   private:
 	struct Predicate;

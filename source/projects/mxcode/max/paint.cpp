@@ -317,8 +317,14 @@ struct Painter {
 			const int b = std::max(a, std::min(m.end, ed.length()));
 			range(a, b, color(x, m.role), true);
 		}
-		if (ed.length() == 0)
-			show(color(x, RoleText, 0.45), gm.text_x, row_top(0) + st.m.base, x->lang->hint());
+		if (ed.length() == 0) { /* one row per '\n' of the hint */
+			const std::string h = x->lang->hint();
+			double y = row_top(0) + st.m.base;
+			for (size_t a = 0, b; a <= h.size(); a = b + 1, y += lh()) {
+				b = std::min(h.find('\n', a), h.size());
+				show(color(x, RoleText, 0.45), gm.text_x, y, h.substr(a, b - a));
+			}
+		}
 		if (st.focused) {
 			const int r = L.row_of(ed.caret());
 			int rb, re;

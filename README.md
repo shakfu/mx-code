@@ -11,6 +11,9 @@ Code editor UI objects for Max/MSP: one editor, specialised per language by an a
 | `source/projects/mxcode/max/` | jbox glue (`mxcode_max`): paint, input, attributes, files |
 | `source/projects/mx.code/` | plain text editor, the reference adapter |
 | `source/projects/py_code/` | Python editor for [py]: tree-sitter-python, LSP client |
+| `source/projects/joy_code/` | Joy and DSP editor for [joy], [joy~], [dsp_graph~] |
+| `source/projects/csnd_code/` | Csound editor for [csound~]: sends orc, score or csd |
+| `source/projects/ck_code/` | ChucK editor for [chuck~]: adds, replaces and removes its shreds |
 | `source/thirdparty/tree-sitter/` | tree-sitter runtime |
 | `source/max-sdk-base/` | Max SDK |
 
@@ -18,7 +21,7 @@ Code editor UI objects for Max/MSP: one editor, specialised per language by an a
 
 ```sh
 make        # libraries, tests, externals/mx.code.mxo
-make test   # unit tests of mxcode_core and py_code
+make test   # unit tests of mxcode and each adapter
 ```
 
 Targets macOS and Windows. The Windows build is cross-compile-checked only.

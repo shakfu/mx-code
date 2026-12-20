@@ -107,6 +107,26 @@ TEST(ts_capture_roles) {
 	CHECK(default_capture_roles().front().first == "default");
 }
 
+/* Identifiers in a vocabulary read as builtins, the rest as text. */
+class VocabSyntax : public TsSyntax {
+  public:
+	VocabSyntax() : TsSyntax(tree_sitter_mini(), "(identifier) @name (number) @number", roles()) {}
+
+  protected:
+	int classify(int start, int end) override {
+		return text().substr((size_t)start, (size_t)(end - start)) == "dup" ? RoleBuiltin : RoleText;
+	}
+
+  private:
+	static CaptureRoles roles() { return {{"name", kRoleByText}, {"number", RoleNumber}}; }
+};
+
+TEST(ts_classify) {
+	VocabSyntax s;
+	s.update("dup x 1", 1);
+	CHECK_EQ(show_tokens(s, 0), string("builtin:dup|text: x |number:1"));
+}
+
 TEST(ts_incremental) {
 	TsSyntax s(tree_sitter_mini(), kQuery);
 	s.update("(a b)", 1);

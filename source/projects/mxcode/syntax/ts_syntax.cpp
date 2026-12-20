@@ -237,13 +237,15 @@ const std::vector<Token> &TsSyntax::tokens(int line) {
 			if (!predicates_hold(m.pattern_index, &m))
 				continue;
 			for (uint16_t k = 0; k < m.capture_count; ++k) {
-				const int role = mCaptureRole[m.captures[k].index];
-				if (role < 0)
+				int role = mCaptureRole[m.captures[k].index];
+				if (role < 0 && role != kRoleByText)
 					continue;
 				const int a = (int)ts_node_start_byte(m.captures[k].node);
 				const int b = (int)ts_node_end_byte(m.captures[k].node);
 				if (b <= ls || a >= le)
 					continue;
+				if (role == kRoleByText)
+					role = classify(a, b);
 				spans.push_back(Span{std::max(a, ls), std::min(b, le), (uint32_t)(b - a), m.pattern_index, role});
 			}
 		}
@@ -350,6 +352,8 @@ BracketMatch TsSyntax::match_bracket(int caret) const {
 /* --- evaluation span ------------------------------------------------------ */
 
 bool TsSyntax::is_comment(const char *type) const { return type && std::strstr(type, "comment"); }
+
+int TsSyntax::classify(int, int) { return RoleText; }
 
 EvalSpan TsSyntax::eval_span(int caret, int sel_start, int sel_end, EvalMode mode) const {
 	if (mode != EvalModeBlock || (sel_start >= 0 && sel_end > sel_start) || !mTree)
