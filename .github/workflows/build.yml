@@ -35,14 +35,6 @@ jobs:
         working-directory: build
         run: ctest -C Release --output-on-failure
 
-      # TEMPORARY: Windows highlighting diagnosis. Remove with the [ts] tracing in ts_syntax.cpp.
-      - name: Trace highlighting
-        if: failure() && runner.os == 'Windows'
-        env:
-          MXCODE_TS_DEBUG: "1"
-        shell: cmd
-        run: build\source\projects\mxcode\Release\mxcode_tests.exe 2>&1 | findstr /L /C:"[ts]" /C:"FAIL"
-
       - uses: actions/upload-artifact@v4
         with:
           name: externals-${{ matrix.os }}

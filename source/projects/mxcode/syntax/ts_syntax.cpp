@@ -8,18 +8,10 @@
 #include <tree_sitter/api.h>
 
 #include <algorithm>
-#include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <regex>
 
 namespace mxc {
-
-/* TEMPORARY: Windows highlighting diagnosis. Remove once fixed. */
-static bool ts_debug() {
-	static const bool on = std::getenv("MXCODE_TS_DEBUG") != nullptr;
-	return on;
-}
 
 const CaptureRoles &default_capture_roles() {
 	static const CaptureRoles roles = [] {
@@ -65,20 +57,15 @@ void TsSyntax::build_query(const char *query, const CaptureRoles &roles) {
 	const uint32_t ncap = ts_query_capture_count(mQuery);
 	mCaptureRole.assign(ncap, -1);
 	for (uint32_t i = 0; i < ncap; ++i) {
+		/* Two statements: argument evaluation order is unspecified, and MSVC
+		 * read `len` before the call set it. */
 		uint32_t len = 0;
-		const std::string cap(ts_query_capture_name_for_id(mQuery, i, &len), len);
+		const char *name = ts_query_capture_name_for_id(mQuery, i, &len);
+		const std::string cap(name, len);
 		for (const auto &r : roles)
 			if (r.first == cap)
 				mCaptureRole[i] = r.second;
 	}
-
-	if (ts_debug())
-		for (uint32_t i = 0; i < ncap; ++i) {
-			uint32_t len = 0;
-			const char *name = ts_query_capture_name_for_id(mQuery, i, &len);
-			std::fprintf(stderr, "[ts] capture %u '%.*s' len=%u -> role %d (roles=%zu)\n", i, (int)len, name, len,
-						 mCaptureRole[i], roles.size());
-		}
 
 	const uint32_t npat = ts_query_pattern_count(mQuery);
 	mPredicates.resize(npat);
@@ -94,7 +81,8 @@ void TsSyntax::build_query(const char *query, const CaptureRoles &roles) {
 			if (j - i >= 3 && steps[i].type == TSQueryPredicateStepTypeString &&
 				steps[i + 1].type == TSQueryPredicateStepTypeCapture) {
 				uint32_t len = 0;
-				const std::string op(ts_query_string_value_for_id(mQuery, steps[i].value_id, &len), len);
+				const char *op_name = ts_query_string_value_for_id(mQuery, steps[i].value_id, &len);
+				const std::string op(op_name, len);
 				Predicate pr;
 				pr.capture = steps[i + 1].value_id;
 				for (uint32_t k = i + 2; k < j; ++k) {
@@ -242,21 +230,11 @@ const std::vector<Token> &TsSyntax::tokens(int line) {
 	};
 	std::vector<Span> spans;
 	if (mQuery) {
-		const bool ranged = ts_query_cursor_set_byte_range(mCursor, (uint32_t)ls, (uint32_t)le);
+		ts_query_cursor_set_byte_range(mCursor, (uint32_t)ls, (uint32_t)le);
 		ts_query_cursor_exec(mCursor, mQuery, ts_tree_root_node(mTree));
-		if (ts_debug())
-			std::fprintf(stderr, "[ts] line %d bytes %d..%d ranged=%d text='%s'\n", line, ls, le, (int)ranged,
-						 mText.substr((size_t)ls, (size_t)(le - ls)).c_str());
 		TSQueryMatch m;
 		while (ts_query_cursor_next_match(mCursor, &m)) {
-			const bool held = predicates_hold(m.pattern_index, &m);
-			if (ts_debug())
-				for (uint16_t k = 0; k < m.capture_count; ++k)
-					std::fprintf(stderr, "[ts]   pattern %u capture %u bytes %u..%u role %d held=%d\n",
-								 (unsigned)m.pattern_index, m.captures[k].index,
-								 ts_node_start_byte(m.captures[k].node), ts_node_end_byte(m.captures[k].node),
-								 mCaptureRole[m.captures[k].index], (int)held);
-			if (!held)
+			if (!predicates_hold(m.pattern_index, &m))
 				continue;
 			for (uint16_t k = 0; k < m.capture_count; ++k) {
 				const int role = mCaptureRole[m.captures[k].index];
@@ -273,8 +251,6 @@ const std::vector<Token> &TsSyntax::tokens(int line) {
 	std::sort(spans.begin(), spans.end(), [](const Span &x, const Span &y) {
 		return x.size != y.size ? x.size > y.size : x.pattern < y.pattern;
 	});
-	if (ts_debug())
-		std::fprintf(stderr, "[ts]   spans=%zu\n", spans.size());
 	std::vector<unsigned char> role((size_t)(le - ls), (unsigned char)RoleText);
 	for (const Span &s : spans)
 		std::fill(role.begin() + (s.a - ls), role.begin() + (s.b - ls), (unsigned char)s.role);
