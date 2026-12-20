@@ -30,11 +30,6 @@ jobs:
         with:
           submodules: true
 
-      # tests/fake_lsp.py stands in for a language server.
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_args }}
 

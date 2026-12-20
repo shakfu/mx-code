@@ -10,10 +10,7 @@ Code editor UI objects for Max/MSP: one editor, specialised per language by an a
 | `source/projects/mxcode/syntax/` | `Syntax` interface; `TsSyntax`, its tree-sitter base |
 | `source/projects/mxcode/max/` | jbox glue (`mxcode_max`): paint, input, attributes, files |
 | `source/projects/mx.code/` | plain text editor, the reference adapter |
-| `source/projects/py_code/` | Python editor for [py]: tree-sitter-python, LSP client |
-| `source/projects/joy_code/` | Joy and DSP editor for [joy], [joy~], [dsp_graph~] |
-| `source/projects/csnd_code/` | Csound editor for [csound~]: sends orc, score or csd |
-| `source/projects/ck_code/` | ChucK editor for [chuck~]: adds, replaces and removes its shreds |
+| `cmake/mxcode.cmake` | `mxcode_add_external`, the CMake helper for an adapter |
 | `source/thirdparty/tree-sitter/` | tree-sitter runtime |
 | `source/max-sdk-base/` | Max SDK |
 
@@ -21,12 +18,25 @@ Code editor UI objects for Max/MSP: one editor, specialised per language by an a
 
 ```sh
 make        # libraries, tests, externals/mx.code.mxo
-make test   # unit tests of mxcode and each adapter
+make test   # unit tests of mxcode
 ```
 
-Targets macOS and Windows. The Windows build is cross-compile-checked only.
-`py_code` starts its language server with `lsp/process_posix.cpp` or
-`lsp/process_win.cpp`; `-DPYC_LSP=OFF` builds it without one.
+Targets macOS and Windows.
+
+The language adapters (`py_code`, `joy_code`, `csnd_code`, `ck_code`) live in
+[mx-code-adapters](https://github.com/shakfu/mx-code-adapters).
+
+## Using mx-code from another project
+
+Add it as a submodule and as a CMake subdirectory. As a subproject it builds
+only `mxcode_core`, `mxcode_max` and the tree-sitter runtime, and defines
+`mxcode_add_external`. It does not build `mx.code` or its tests, and it leaves
+the parent's cache alone. Set `MAX_SDK_BASE` first to use the parent's Max SDK:
+
+```cmake
+set(MAX_SDK_BASE ${CMAKE_CURRENT_SOURCE_DIR}/source/max-sdk-base)
+add_subdirectory(source/thirdparty/mx-code)
+```
 
 ## Writing an adapter
 
@@ -35,3 +45,16 @@ See `source/projects/mxcode/max/mxcode.h` and `source/projects/mx.code/`. An ext
 1. subclasses `mxc::Language`: its `Syntax` (usually a `TsSyntax` with the grammar and highlight query), and overrides for keys, emitted messages, title, status bar and diagnostics as needed;
 2. optionally extends `t_mxcode`, as its first member, for its own attributes, registered in `Spec::init`;
 3. fills an `mxc::Spec` and calls `mxc::register_class` from `ext_main`, linking `mxcode_max`.
+
+Its `CMakeLists.txt` calls `mxcode_add_external` (`cmake/mxcode.cmake`):
+
+```cmake
+file(GLOB TESTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*_test.cpp)
+mxcode_add_external(
+    SOURCES ck_code.cpp                        # the external
+    CORE_SOURCES ck_syntax.cpp shreds.cpp      # ck_code_core: headless, tested
+    GRAMMARS ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/tree-sitter-chuck/src
+    TESTS ${TESTS})                            # ck_code_tests on mxcode's harness
+```
+
+The targets are named after the folder; add includes or definitions to them after the call.

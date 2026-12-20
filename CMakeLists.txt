@@ -1,13 +1,26 @@
 cmake_minimum_required(VERSION 3.19)
 project(mx-code C CXX)
 
-if (APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
-    set(CMAKE_OSX_ARCHITECTURES ${CMAKE_SYSTEM_PROCESSOR} CACHE STRING "macOS architecture" FORCE)
+# As a subproject (a host or mx-code-adapters): libraries and the helper only.
+if (CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(MXCODE_TOP_LEVEL ON)
+else ()
+    set(MXCODE_TOP_LEVEL OFF)
 endif ()
+option(MXCODE_BUILD_TESTS "Build mxcode's tests" ${MXCODE_TOP_LEVEL})
+
 # std::filesystem needs 10.15; Xcode 26+ SDKs reject targets below 12.0.
-# max-pretarget.cmake forces 10.11, so each external sets this again after it.
+# max-pretarget.cmake sets 10.11, so mxcode_add_external sets this again after
+# it. A subproject leaves the parent's cache alone.
 set(MXCODE_OSX_DEPLOYMENT_TARGET "12.0")
-set(CMAKE_OSX_DEPLOYMENT_TARGET "${MXCODE_OSX_DEPLOYMENT_TARGET}" CACHE STRING "Minimum macOS version" FORCE)
+if (MXCODE_TOP_LEVEL)
+    if (APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
+        set(CMAKE_OSX_ARCHITECTURES ${CMAKE_SYSTEM_PROCESSOR} CACHE STRING "macOS architecture" FORCE)
+    endif ()
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "${MXCODE_OSX_DEPLOYMENT_TARGET}" CACHE STRING "Minimum macOS version" FORCE)
+else ()
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "${MXCODE_OSX_DEPLOYMENT_TARGET}")
+endif ()
 
 # max-pretarget.cmake builds externals with /MT; the static libs must match.
 if (MSVC)
@@ -28,10 +41,20 @@ else ()
     endif ()
 endif ()
 
-enable_testing()
+# For mxcode_add_external, which may run in a parent project's scope.
+set_property(GLOBAL PROPERTY MXCODE_OSX_DEPLOYMENT_TARGET ${MXCODE_OSX_DEPLOYMENT_TARGET})
+set_property(GLOBAL PROPERTY MXCODE_WARNINGS ${MXCODE_WARNINGS})
+set_property(GLOBAL PROPERTY MXCODE_MAX_WARNINGS ${MXCODE_MAX_WARNINGS})
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/mxcode.cmake)
+
+if (MXCODE_BUILD_TESTS)
+    enable_testing()
+endif ()
 
 set(MXCODE_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/source)
-set(MAX_SDK_BASE ${MXCODE_SOURCE_DIR}/max-sdk-base)
+if (NOT DEFINED MAX_SDK_BASE)
+    set(MAX_SDK_BASE ${MXCODE_SOURCE_DIR}/max-sdk-base)
+endif ()
 
 # tree-sitter runtime (vendored C, warnings off), shared by every project.
 set(TS_DIR ${MXCODE_SOURCE_DIR}/thirdparty/tree-sitter/lib)
@@ -43,12 +66,7 @@ set_target_properties(mxcode_treesitter PROPERTIES C_STANDARD 11 POSITION_INDEPE
 # The library first: externals link to it.
 add_subdirectory(${MXCODE_SOURCE_DIR}/projects/mxcode)
 
-# One external per other folder of source/projects that has a CMakeLists.txt.
-file(GLOB PROJECT_DIRS LIST_DIRECTORIES true ${MXCODE_SOURCE_DIR}/projects/*)
-list(REMOVE_ITEM PROJECT_DIRS ${MXCODE_SOURCE_DIR}/projects/mxcode)
-foreach (project_dir ${PROJECT_DIRS})
-    if (EXISTS ${project_dir}/CMakeLists.txt)
-        message(STATUS "Generating: ${project_dir}")
-        add_subdirectory(${project_dir})
-    endif ()
-endforeach ()
+# The reference external.
+if (MXCODE_TOP_LEVEL)
+    add_subdirectory(${MXCODE_SOURCE_DIR}/projects/mx.code)
+endif ()
