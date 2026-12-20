@@ -18,8 +18,10 @@ target_compile_options(mxcode_core PRIVATE ${MXCODE_WARNINGS})
 set(MXCODE_MAX_INCLUDES ${MAX_SDK_BASE}/c74support/max-includes)
 file(GLOB MXCODE_MAX_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/max/*.cpp)
 if (APPLE)
-    enable_language(OBJCXX)
     file(GLOB MXCODE_PLATFORM_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/max/platform/*.mm)
+    # ObjC++ compiled as CXX: the Xcode generator finds no OBJCXX compiler.
+    set_source_files_properties(${MXCODE_PLATFORM_SOURCES} PROPERTIES
+        LANGUAGE CXX COMPILE_OPTIONS "-xobjective-c++")
 elseif (WIN32)
     file(GLOB MXCODE_PLATFORM_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/max/platform/*_win.cpp)
 endif ()
@@ -33,9 +35,11 @@ target_link_libraries(mxcode_max PUBLIC mxcode_core)
 set_target_properties(mxcode_max PROPERTIES
     CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON POSITION_INDEPENDENT_CODE ON)
 target_compile_options(mxcode_max PRIVATE
-    "$<$<COMPILE_LANGUAGE:CXX,OBJCXX>:${MXCODE_MAX_WARNINGS}>")
+    "$<$<COMPILE_LANGUAGE:CXX>:${MXCODE_MAX_WARNINGS}>")
 if (APPLE)
-    target_link_libraries(mxcode_max PUBLIC "-framework AppKit" "-weak_framework UniformTypeIdentifiers")
+    target_link_libraries(mxcode_max PUBLIC "-framework AppKit" "-weak_framework UniformTypeIdentifiers"
+        # Resolved by Max at load; absent from max-linker-flags.txt before max-sdk-base caf4249 (2025-04).
+        "-Wl,-U,_jpopupmenu_addseparator")
 elseif (WIN32)
     # NOMINMAX: the SDK includes windows.h, whose min/max macros break std::min/std::max.
     target_compile_definitions(mxcode_max PUBLIC MAXAPI_USE_MSCRT WIN_VERSION _USE_MATH_DEFINES NOMINMAX)
@@ -46,6 +50,7 @@ if (MXCODE_BUILD_TESTS)
     add_library(mxcode_test_grammar STATIC tests/grammar/src/parser.c)
     target_include_directories(mxcode_test_grammar PRIVATE tests/grammar/src)
     target_compile_options(mxcode_test_grammar PRIVATE -w)
+    target_compile_definitions(mxcode_test_grammar PRIVATE TREE_SITTER_HIDE_SYMBOLS)
 
     file(GLOB MXCODE_TESTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*_test.cpp)
     add_executable(mxcode_tests tests/main.cpp ${MXCODE_TESTS})

@@ -52,6 +52,8 @@ function(_mxcode_external_targets name)
         add_library(${name}_grammar STATIC ${grammar_sources})
         # Each source finds its own tree_sitter/parser.h by relative include.
         target_compile_options(${name}_grammar PRIVATE -w)
+        # No __declspec(dllexport) on Windows: ext_main stays the only export.
+        target_compile_definitions(${name}_grammar PRIVATE TREE_SITTER_HIDE_SYMBOLS)
         set_target_properties(${name}_grammar PROPERTIES C_STANDARD 11 POSITION_INDEPENDENT_CODE ON)
     endif ()
 
