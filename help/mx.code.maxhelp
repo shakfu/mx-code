@@ -167,7 +167,7 @@
                     "numinlets": 1,
                     "numoutlets": 0,
                     "patching_rect": [ 460.0, 348.0, 400.0, 100.0 ],
-                    "text": "Attributes\n@file  a text file: loaded with @autoload, written with @autowrite\n@theme, @fontsize, @tabwidth, and a color attribute per role\n@wrap, @linenumbers, @titlebar, @matchbrackets, @autoclose\n@blink, @blinkduration  flash what was sent\n@completion, @readonly, @scrollspeed\nWithout @file, the text is saved in the patcher."
+                    "text": "Attributes\n@file  a text file: loaded with @autoload, written with @autowrite\n@theme, @fontsize, @tabwidth, and a color attribute per role\n@wrap, @linenumbers, @titlebar, @matchbrackets, @autoclose\n@blink, @blinkduration  flash what was sent\n@completion, @readonly, @scrollspeed\nThe text is also saved in the patcher; a found @file wins on load."
                 }
             }
         ],

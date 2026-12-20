@@ -663,24 +663,24 @@ static void mxcode_jsave(t_mxcode *x, t_dictionary *d) {
 	dictionary_appendfloat(d, s_key_scroll, st.layout.scroll_y());
 }
 
-/* Restores saved text, caret and scroll; true when there was saved text. */
-static bool jload(t_mxcode *x, t_dictionary *d) {
-	State &st = *x->st;
+/* The text saved in the patcher, or null. */
+static const char *saved_text(t_dictionary *d) {
 	const char *s = nullptr;
+	if (dictionary_getstring(d, s_key_text, &s) == MAX_ERR_NONE && s)
+		return s;
 	t_atom a;
-	if (dictionary_getstring(d, s_key_text, &s) != MAX_ERR_NONE || !s) {
-		s = nullptr;
-		if (dictionary_getatom(d, s_key_text, &a) == MAX_ERR_NONE && atom_gettype(&a) == A_SYM)
-			s = atom_getsym(&a)->s_name;
-	}
-	if (!s || !*s)
-		return false;
-	st.ed.reset(normalize_newlines(s));
+	if (dictionary_getatom(d, s_key_text, &a) == MAX_ERR_NONE && atom_gettype(&a) == A_SYM)
+		return atom_getsym(&a)->s_name;
+	return nullptr;
+}
+
+/* Restores the saved caret and scroll. */
+static void restore_view(t_mxcode *x, t_dictionary *d) {
+	t_atom a;
 	if (dictionary_getatom(d, s_key_caret, &a) == MAX_ERR_NONE)
-		st.ed.set_caret((int)atom_getlong(&a));
+		x->st->ed.set_caret((int)atom_getlong(&a));
 	if (dictionary_getatom(d, s_key_scroll, &a) == MAX_ERR_NONE)
-		st.layout.set_scroll(std::max(0.0, (double)atom_getfloat(&a)));
-	return true;
+		x->st->layout.set_scroll(std::max(0.0, (double)atom_getfloat(&a)));
 }
 
 /* ---- new / free ---- */
@@ -725,8 +725,14 @@ static void *mxcode_new(t_symbol *s, long argc, t_atom *argv) {
 	attr_dictionary_process(x, d);
 	if (const Theme *t = theme_find(sym_str(x->theme)))
 		apply_theme(x, *t, d); /* colors in the dictionary keep their values */
-	if (!jload(x, d) && x->autoload && !resolve(x->file).empty())
-		load_file(x);
+	/* A found @file wins over the saved text, which stays as the fallback. The
+	 * caret and scroll are restored only for the text they were saved with. */
+	const char *saved = saved_text(d);
+	const bool from_file = x->autoload && !resolve(x->file).empty() && load_file(x);
+	if (!from_file && saved && *saved)
+		st.ed.reset(normalize_newlines(saved));
+	if (saved && st.ed.text() == normalize_newlines(saved))
+		restore_view(x, d);
 	st.ready = true;
 	x->lang->on_ready();
 	jbox_ready(&x->box);
