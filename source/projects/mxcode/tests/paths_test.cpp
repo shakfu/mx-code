@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-/* paths_test.cpp -- posix_path, expand_home, unquote, string_literal, drop_text. */
+/* paths_test.cpp -- posix_path, expand_home, is_absolute_path, unquote, string_literal, drop_text. */
 
 #include "test.h"
 
@@ -88,4 +88,17 @@ TEST(paths_fs_path) {
 	CHECK_EQ(fs_path("a/b.ck").generic_string(), string("a/b.ck"));
 	/* UTF-8 survives the round trip (on Windows through UTF-16) */
 	CHECK_EQ(fs_path("caf\xC3\xA9.ck").u8string(), string("caf\xC3\xA9.ck"));
+}
+
+TEST(paths_is_absolute_path) {
+	CHECK(is_absolute_path("/a/b.py"));
+	CHECK(is_absolute_path("C:/a/b.py"));
+	CHECK(is_absolute_path("c:\\a\\b.py"));
+	CHECK(is_absolute_path("\\\\server\\share\\b.py"));
+	CHECK(!is_absolute_path(""));
+	CHECK(!is_absolute_path("b.py"));
+	CHECK(!is_absolute_path("dir/b.py"));
+	CHECK(!is_absolute_path("C:"));
+	CHECK(!is_absolute_path("C:b.py"));
+	CHECK(!is_absolute_path("~/b.py"));
 }

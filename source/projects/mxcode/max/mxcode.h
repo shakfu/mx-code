@@ -213,7 +213,7 @@ void set_vocabulary(t_mxcode *x, std::vector<CompletionItem> items);
 
 std::string sym_str(t_symbol *s);
 std::string home_dir();
-std::string resolve(t_symbol *s); /* attribute value -> filesystem path */
+std::string resolve(t_symbol *s); /* attribute value -> filesystem path, via the search path */
 std::string basename_of(const std::string &path);
 std::string join_atoms(long argc, t_atom *argv);
 bool read_file(const std::string &path, std::string *out);

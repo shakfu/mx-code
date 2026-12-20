@@ -26,6 +26,15 @@ std::string expand_home(const std::string &home, const std::string &s) {
 	return h + s.substr(1);
 }
 
+bool is_absolute_path(const std::string &s) {
+	if (s.empty())
+		return false;
+	if (s[0] == '/' || (s.size() > 1 && s[0] == '\\' && s[1] == '\\'))
+		return true;
+	const bool letter = (s[0] >= 'A' && s[0] <= 'Z') || (s[0] >= 'a' && s[0] <= 'z');
+	return s.size() > 2 && letter && s[1] == ':' && (s[2] == '/' || s[2] == '\\');
+}
+
 std::string unquote(const std::string &s) {
 	size_t a = 0, b = s.size();
 	while (a < b && (s[a] == ' ' || s[a] == '\t' || s[a] == '\n' || s[a] == '\r'))

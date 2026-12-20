@@ -16,6 +16,9 @@ std::string posix_path(const std::string &s);
 /* `~` or `~/...` -> home + rest. Empty home: unchanged. `~user` unchanged. */
 std::string expand_home(const std::string &home, const std::string &s);
 
+/* True for "/x", "C:/x", "C:\\x" and "\\\\server\\x". */
+bool is_absolute_path(const std::string &s);
+
 /* Trims whitespace and drops one pair of matching surrounding quotes. */
 std::string unquote(const std::string &s);
 

@@ -61,7 +61,21 @@ std::string mxc::home_dir() {
 	return s;
 }
 
-std::string mxc::resolve(t_symbol *s) { return expand_home(home_dir(), posix_path(unquote(sym_str(s)))); }
+std::string mxc::resolve(t_symbol *s) {
+	const std::string p = expand_home(home_dir(), posix_path(unquote(sym_str(s))));
+	if (p.empty() || is_absolute_path(p))
+		return p;
+	/* A relative name: Max's search path, which includes the folder of a patcher
+	 * while it loads. Copied: locatefile_extended rewrites its argument. */
+	char name[MAX_PATH_CHARS], full[MAX_PATH_CHARS];
+	strncpy_zero(name, p.c_str(), MAX_PATH_CHARS);
+	short vol = 0;
+	t_fourcc type = 0;
+	if (locatefile_extended(name, &vol, &type, nullptr, 0) == 0 &&
+		path_toabsolutesystempath(vol, name, full) == MAX_ERR_NONE)
+		return full;
+	return p;
+}
 
 std::string mxc::basename_of(const std::string &path) {
 	const size_t k = path.find_last_of("/\\");
@@ -303,7 +317,7 @@ void mxc::after_edit(t_mxcode *x) {
 	State &st = *x->st;
 	st.goal = -1;
 	set_dirty(x);
-	if (x->autowrite && !resolve(x->file).empty()) {
+	if (x->autowrite && !unquote(sym_str(x->file)).empty()) { /* no file search per keystroke */
 		st.write_pending = true;
 		clock_fdelay(st.write_clock, 400);
 	}
