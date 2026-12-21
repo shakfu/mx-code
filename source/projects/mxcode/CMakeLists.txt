@@ -1,10 +1,12 @@
 # mxcode: the shared editor, as libraries for the language externals.
-#   mxcode_core  headless: editor, palette, completion, syntax base
+#   mxcode_core  headless: editor, palette, completion, syntax base, REPL core (repl/)
 #   mxcode_max   jbox glue (max/), links mxcode_core
+#   mxcode_repl  the console box (max/repl/), links mxcode_max
 # Not an external itself: no max-pretarget.
 
 file(GLOB MXCODE_CORE_SOURCES CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/core/*.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/repl/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/syntax/*.cpp)
 add_library(mxcode_core STATIC ${MXCODE_CORE_SOURCES})
 # Includes read "mxcode/core/editor.h".
@@ -43,6 +45,23 @@ if (APPLE)
 elseif (WIN32)
     # NOMINMAX: the SDK includes windows.h, whose min/max macros break std::min/std::max.
     target_compile_definitions(mxcode_max PUBLIC MAXAPI_USE_MSCRT WIN_VERSION _USE_MATH_DEFINES NOMINMAX)
+endif ()
+
+# The console box: an adapter supplies the language (mxrepl.h).
+file(GLOB MXCODE_REPL_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/max/repl/*.cpp)
+if (APPLE)
+    list(APPEND MXCODE_REPL_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/max/repl/platform/keys_mac.cpp)
+elseif (WIN32)
+    list(APPEND MXCODE_REPL_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/max/repl/platform/keys_win.cpp)
+endif ()
+add_library(mxcode_repl STATIC ${MXCODE_REPL_SOURCES})
+target_link_libraries(mxcode_repl PUBLIC mxcode_max)
+set_target_properties(mxcode_repl PROPERTIES
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON POSITION_INDEPENDENT_CODE ON)
+target_compile_options(mxcode_repl PRIVATE ${MXCODE_MAX_WARNINGS})
+if (APPLE)
+    # The Ctrl+C monitor polls keys and windows with CoreGraphics.
+    target_link_libraries(mxcode_repl PUBLIC "-framework CoreGraphics")
 endif ()
 
 if (MXCODE_BUILD_TESTS)

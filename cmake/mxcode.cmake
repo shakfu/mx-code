@@ -2,6 +2,7 @@
 #
 #   mxcode_add_external(
 #       SOURCES      <file>...  # the external; links mxcode_max
+#       [REPL]                  # a console (mxrepl.h): links mxcode_repl instead
 #       [CORE_SOURCES <file>...] # headless library <name>_core, linked by the external and tests
 #       [GRAMMARS    <dir>...]  # tree-sitter src dirs: parser.c, and scanner.c if present
 #       [TESTS       <file>...]) # <name>_tests on mxcode's harness; needs CORE_SOURCES
@@ -28,7 +29,7 @@ macro(mxcode_add_external)
 endmacro()
 
 function(_mxcode_external_targets name)
-    cmake_parse_arguments(PARSE_ARGV 1 ARG "" "" "SOURCES;CORE_SOURCES;GRAMMARS;TESTS")
+    cmake_parse_arguments(PARSE_ARGV 1 ARG "REPL" "" "SOURCES;CORE_SOURCES;GRAMMARS;TESTS")
     if (ARG_UNPARSED_ARGUMENTS)
         message(FATAL_ERROR "mxcode_add_external(${name}): unknown arguments ${ARG_UNPARSED_ARGUMENTS}")
     endif ()
@@ -70,7 +71,11 @@ function(_mxcode_external_targets name)
     endif ()
 
     add_library(${name} MODULE ${ARG_SOURCES})
-    target_link_libraries(${name} PRIVATE mxcode_max)
+    if (ARG_REPL)
+        target_link_libraries(${name} PRIVATE mxcode_repl)
+    else ()
+        target_link_libraries(${name} PRIVATE mxcode_max)
+    endif ()
     if (ARG_CORE_SOURCES)
         target_link_libraries(${name} PRIVATE ${name}_core)
     elseif (ARG_GRAMMARS)
