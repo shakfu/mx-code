@@ -361,6 +361,15 @@ void mxc::paint(t_mxcode *x, t_object *patcherview) {
 		return;
 	State &st = *x->st;
 	view_size(x, patcherview);
+	if (st.box_w < st.full_w) {
+		jgraphics_save(g);
+		x->lang->paint_aside(patcherview, g, t_rect{st.box_w, 0, st.full_w - st.box_w, st.box_h});
+		jgraphics_restore(g);
+	}
+	if (st.box_w <= 0) {
+		x->lang->paint_border(g, st.full_w, st.box_h);
+		return;
+	}
 	const Geom gm = sync_layout(x);
 	st.layout.clamp();
 	x->lang->syntax().update(st.ed.text(), st.ed.revision());
@@ -371,6 +380,7 @@ void mxc::paint(t_mxcode *x, t_object *patcherview) {
 		jgraphics_set_font_size(g, st.m.size);
 	}
 	Painter(x, g, gm).run();
+	x->lang->paint_border(g, st.full_w, st.box_h);
 }
 
 void mxc::getdrawparams(t_mxcode *x, t_object *patcherview, t_jboxdrawparams *params) {

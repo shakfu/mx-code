@@ -139,6 +139,8 @@ long mxc::key(t_mxcode *x, t_object *patcherview, long keycode, long modifiers, 
 #endif
 	const bool shift = modifiers & eShiftKey, alt = modifiers & eAltKey;
 	view_size(x, patcherview);
+	if (st.box_w <= 0)
+		return 0;
 	sync_layout(x);
 	if (!x->completion)
 		cs.close();
@@ -385,6 +387,24 @@ void hover(t_mxcode *x, int action) {
 	}
 }
 
+/* Sends a mouse event to the aside, if it belongs there; true = sent. After it
+ * the box may be freed. Needs view_size(). */
+bool to_aside(t_mxcode *x, Mouse kind, t_object *pv, t_pt pt, long modifiers, double dy = 0) {
+	State &st = *x->st;
+	bool in = st.box_w < st.full_w && pt.x >= st.box_w;
+	if (kind == Mouse::Drag || kind == Mouse::Up)
+		in = st.aside_down;
+	if (kind == Mouse::Down || kind == Mouse::Up)
+		st.aside_down = in && kind == Mouse::Down;
+	pt.x -= st.box_w;
+	if (!in && st.aside_over)
+		x->lang->mouse_aside(Mouse::Leave, pv, pt, modifiers, 0);
+	st.aside_over = in;
+	if (in)
+		x->lang->mouse_aside(kind, pv, pt, modifiers, dy);
+	return in;
+}
+
 bool in_text(const Geom &g, t_pt pt) { return pt.y >= g.title_h && pt.y < g.h - g.status_h && pt.x < g.sb_x; }
 
 } // namespace
@@ -397,6 +417,8 @@ void mxc::mousedown(t_mxcode *x, t_object *patcherview, t_pt pt, long modifiers)
 	State &st = *x->st;
 	Editor &ed = st.ed;
 	view_size(x, patcherview);
+	if (to_aside(x, Mouse::Down, patcherview, pt, modifiers))
+		return;
 	const Geom g = sync_layout(x);
 	st.comp.close();
 	if (modifiers & (eRightButton | ePopupMenu)) {
@@ -453,6 +475,8 @@ void mxc::mousedrag(t_mxcode *x, t_object *patcherview, t_pt pt, long modifiers)
 		return;
 	State &st = *x->st;
 	view_size(x, patcherview);
+	if (to_aside(x, Mouse::Drag, patcherview, pt, modifiers))
+		return;
 	const Geom g = sync_layout(x);
 	st.mouse_x = pt.x;
 	st.mouse_y = pt.y;
@@ -497,12 +521,14 @@ void mxc::mouseup(t_mxcode *x, t_object *patcherview, t_pt pt, long modifiers) {
 	if (!x->st)
 		return;
 	State &st = *x->st;
+	view_size(x, patcherview);
+	if (to_aside(x, Mouse::Up, patcherview, pt, modifiers))
+		return;
 	st.selecting = false;
 	st.thumb_drag = false;
 	st.autoscroll = false;
 	clock_unset(st.scroll_clock);
 	if (st.pressed_action) {
-		view_size(x, patcherview);
 		if (action_at(x, geometry(x, st.box_w, st.box_h), pt) == st.pressed_action)
 			queue_action(x, st.pressed_action);
 		st.pressed_action = 0;
@@ -511,21 +537,27 @@ void mxc::mouseup(t_mxcode *x, t_object *patcherview, t_pt pt, long modifiers) {
 }
 
 void mxc::mouseenter(t_mxcode *x, t_object *patcherview, t_pt pt, long modifiers) {
-	jmouse_setcursor(patcherview, (t_object *)x, JMOUSE_CURSOR_IBEAM);
+	mousemove(x, patcherview, pt, modifiers);
 }
 
 void mxc::mousemove(t_mxcode *x, t_object *patcherview, t_pt pt, long modifiers) {
 	if (!x->st)
 		return;
 	view_size(x, patcherview);
+	if (to_aside(x, Mouse::Move, patcherview, pt, modifiers))
+		return;
 	const Geom g = geometry(x, x->st->box_w, x->st->box_h);
 	hover(x, action_at(x, g, pt));
 	jmouse_setcursor(patcherview, (t_object *)x, in_text(g, pt) ? JMOUSE_CURSOR_IBEAM : JMOUSE_CURSOR_ARROW);
 }
 
 void mxc::mouseleave(t_mxcode *x, t_object *patcherview, t_pt pt, long modifiers) {
-	if (x->st)
+	if (x->st) {
 		hover(x, 0);
+		if (x->st->aside_over && x->lang) /* null while the box is being freed */
+			x->lang->mouse_aside(Mouse::Leave, patcherview, pt, modifiers, 0);
+		x->st->aside_over = false;
+	}
 	jmouse_setcursor(patcherview, (t_object *)x, JMOUSE_CURSOR_ARROW);
 }
 
@@ -534,6 +566,8 @@ void mxc::mousewheel(t_mxcode *x, t_object *patcherview, t_pt pt, long modifiers
 		return;
 	State &st = *x->st;
 	view_size(x, patcherview);
+	if (to_aside(x, Mouse::Wheel, patcherview, pt, modifiers, dy))
+		return;
 	sync_layout(x);
 	st.comp.close();
 	st.layout.scroll_by(-dy * st.m.lh * x->scrollspeed);

@@ -1,0 +1,412 @@
+// SPDX-License-Identifier: MIT
+/* mx.markdown.cpp -- a comment that holds Markdown. The box is mx.code's
+ * editor (the source) and its aside (the rendered page); @view picks which are
+ * visible. The page is HTML laid out by litehtml and drawn with jgraphics, so
+ * it scales, layers and prints like any other box. */
+
+#include "mxcode/max/mxcode.h"
+
+#include "ext_systhread.h"
+#include "ext_systime.h"
+#include "html_view.h"
+#include "markdown.h"
+#include "mxcode/core/paths.h"
+
+#include <algorithm>
+#include <cmath>
+#include <map>
+
+namespace {
+
+struct t_mxmd {
+	t_mxcode ed; /* first */
+	t_symbol *view;
+	t_symbol *fontname;
+	long bgfill;
+	long border;
+};
+
+t_symbol *s_auto, *s_split, *s_rendered;
+
+constexpr double kPad = 6;
+
+class Markdown : public mxc::Language, public mxmd::Canvas {
+  public:
+	explicit Markdown(t_mxcode *x) : Language(x), mView(new mxmd::HtmlView(*this)) {
+		md()->view = s_auto;
+		md()->fontname = gensym("Arial");
+		md()->bgfill = 0;
+		md()->border = 0;
+	}
+	~Markdown() override {
+		mView.reset(); /* frees its fonts through this */
+		for (auto &i : mImages)
+			if (i.second)
+				jgraphics_surface_destroy(i.second);
+	}
+
+	mxc::Syntax &syntax() override { return mSyntax; }
+
+	bool key(long keycode, bool cmd, bool shift, bool alt) override {
+		if (keycode == JKEY_ESC && mEditing && !x->st->comp.is_open()) {
+			mEditing = false;
+			return true;
+		}
+		if (keycode == JKEY_RETURN && cmd) {
+			send_html();
+			return true;
+		}
+		return false;
+	}
+
+	/* ---- the page ---- */
+
+	double editor_width(double box_w) override {
+		if (md()->view == s_split)
+			return std::floor(box_w / 2);
+		return md()->view == s_auto && mEditing ? box_w : 0;
+	}
+
+	void on_focus(bool focused) override {
+		if (!focused)
+			mEditing = false;
+	}
+
+	void paint_border(t_jgraphics *g, double w, double h) override {
+		if (!md()->border && !mEditing)
+			return;
+		mG = g;
+		mxc::Color c = mEditing ? role(mxc::RoleCaret) : mStyle.text;
+		if (!mEditing)
+			c.a = 0.4;
+		stroke(0.5, 0.5, w - 1, h - 1, 0, 1, c);
+		mG = nullptr;
+	}
+
+	void paint_aside(t_object *pv, t_jgraphics *g, const t_rect &r) override {
+		mG = g;
+		if (md()->bgfill)
+			fill(r.x, r.y, r.width, r.height, 0, role(mxc::RoleBg));
+		prepare(pv, r.width);
+		mScroll = std::max(0.0, std::min(mScroll, max_scroll()));
+		push_clip(r.x, r.y, r.width, r.height);
+		mView->draw(r.x + kPad, r.y + kPad - mScroll, r.x, r.y, r.width, r.height);
+		if (max_scroll() > 0) {
+			const double track = r.height - 4, total = r.height + max_scroll();
+			const double h = std::max(16.0, track * r.height / total);
+			mxc::Color c = mStyle.text;
+			c.a = 0.3;
+			fill(r.x + r.width - 5, r.y + 2 + (track - h) * mScroll / max_scroll(), 3, h, 1.5, c);
+		}
+		pop_clip();
+		mG = nullptr;
+	}
+
+	void mouse_aside(mxc::Mouse kind, t_object *pv, t_pt pt, long modifiers, double dy) override {
+		prepare(pv, x->st->full_w - x->st->box_w);
+		const double px = pt.x - kPad, py = pt.y - kPad + mScroll;
+		switch (kind) {
+		case mxc::Mouse::Move:
+			if (mView->move(px, py))
+				mxc::redraw(x);
+			jmouse_setcursor(pv, (t_object *)x, mView->over_link() ? JMOUSE_CURSOR_POINTINGHAND : JMOUSE_CURSOR_ARROW);
+			break;
+		case mxc::Mouse::Leave:
+			if (mView->leave())
+				mxc::redraw(x);
+			break;
+		case mxc::Mouse::Wheel:
+			mScroll = std::max(0.0, std::min(max_scroll(), mScroll - dy * x->fontsize * 1.4 * x->scrollspeed));
+			mxc::redraw(x);
+			break;
+		case mxc::Mouse::Down:
+			if (modifiers & (eRightButton | ePopupMenu))
+				break;
+			mView->down(px, py);
+			if (!mView->over_link() && double_click(pt) && md()->view == s_auto && !x->readonly)
+				mEditing = true;
+			mxc::redraw(x);
+			break;
+		case mxc::Mouse::Up: {
+			const std::string url = mView->up(px, py);
+			mxc::redraw(x);
+			if (!url.empty())
+				follow(url); /* last: the outlet may free the box */
+			break;
+		}
+		case mxc::Mouse::Drag:
+			break;
+		}
+	}
+
+	/* ---- messages ---- */
+
+	void send_html() {
+		const std::string s = mxmd::page(mxmd::to_html(x->st->ed.text()), mxmd::style_sheet(style(nullptr)));
+		t_atom a;
+		atom_setsym(&a, gensym(s.c_str()));
+		outlet_anything((t_outlet *)x->outlet, gensym("html"), 1, &a);
+	}
+
+	/* Makes the box as tall as the page. */
+	void fit() {
+		t_size s;
+		if (jbox_get_patching_size((t_object *)x, &s) != MAX_ERR_NONE)
+			return;
+		const double w = s.width - editor_width(s.width);
+		prepare(nullptr, w);
+		s.height = std::ceil(mView->height() + 2 * kPad);
+		jbox_set_patching_size((t_object *)x, &s);
+	}
+
+	/* ---- Canvas ---- */
+
+	void *make_font(const mxmd::FontSpec &f, double *ascent, double *descent) override {
+		t_jfont *o = jfont_create(f.family.c_str(), f.italic ? JGRAPHICS_FONT_SLANT_ITALIC : JGRAPHICS_FONT_SLANT_NORMAL,
+								  f.bold ? JGRAPHICS_FONT_WEIGHT_BOLD : JGRAPHICS_FONT_WEIGHT_NORMAL, f.size);
+		t_jgraphics_font_extents e = {};
+		if (o)
+			jfont_extents(o, &e);
+		if (e.ascent > 0 && e.descent >= 0) {
+			*ascent = e.ascent;
+			*descent = e.descent;
+		}
+		return o;
+	}
+	void free_font(void *font) override {
+		if (font)
+			jfont_destroy((t_jfont *)font);
+	}
+	double text_width(void *font, const char *utf8) override {
+		double w = 0, h = 0;
+		if (font)
+			jfont_text_measure((t_jfont *)font, utf8, &w, &h);
+		return w;
+	}
+	void text(void *font, const char *utf8, double tx, double baseline, const mxc::Color &c) override {
+		if (!font)
+			return;
+		source(c);
+		jgraphics_select_jfont(mG, (t_jfont *)font);
+		jgraphics_move_to(mG, tx, baseline);
+		jgraphics_show_text(mG, utf8);
+	}
+	void fill(double rx, double ry, double w, double h, double radius, const mxc::Color &c) override {
+		source(c);
+		path(rx, ry, w, h, radius);
+		jgraphics_fill(mG);
+	}
+	void stroke(double rx, double ry, double w, double h, double radius, double line, const mxc::Color &c) override {
+		source(c);
+		jgraphics_set_line_width(mG, line);
+		path(rx, ry, w, h, radius);
+		jgraphics_stroke(mG);
+	}
+	bool image_size(const std::string &src, double *w, double *h) override {
+		t_jsurface *s = surface(src);
+		if (!s)
+			return false;
+		*w = jgraphics_image_surface_get_width(s);
+		*h = jgraphics_image_surface_get_height(s);
+		return *w > 0 && *h > 0;
+	}
+	void image(const std::string &src, double rx, double ry, double w, double h) override {
+		double iw, ih;
+		if (image_size(src, &iw, &ih))
+			jgraphics_image_surface_draw(mG, surface(src), t_rect{0, 0, iw, ih}, t_rect{rx, ry, w, h});
+	}
+	void push_clip(double rx, double ry, double w, double h) override {
+		jgraphics_save(mG);
+		jgraphics_clip(mG, rx, ry, w, h);
+	}
+	void pop_clip() override { jgraphics_restore(mG); }
+
+  private:
+	t_mxmd *md() const { return (t_mxmd *)x; }
+
+	mxc::Color role(int r) const {
+		const t_jrgba &c = x->colors[r];
+		return {c.red, c.green, c.blue, c.alpha};
+	}
+
+	/* With a background, the theme's colors; without one, black or white text by
+	 * the patcher's own background. */
+	mxmd::Style style(t_object *pv) const {
+		mxmd::Style s;
+		s.font = mxc::sym_str(md()->fontname);
+		s.size = std::max(6.0, std::min(48.0, x->fontsize));
+		if (md()->bgfill) {
+			s.text = role(mxc::RoleText);
+			s.link = role(mxc::RoleMatch);
+			s.link.a = 1;
+			return s;
+		}
+		t_jrgba bg = {0.9, 0.9, 0.9, 1};
+		if (t_object *p = jbox_get_patcher((t_object *)x)) {
+			/* jpatcher_get_editing_bgcolor is declared by the SDK, not exported by Max. */
+			t_symbol *attr = gensym(pv && !patcherview_get_locked(pv) ? "editing_bgcolor" : "locked_bgcolor");
+			if (!object_attr_get(p, attr) || object_attr_getjrgba(p, attr, &bg) != MAX_ERR_NONE)
+				jpatcher_get_bgcolor(p, &bg);
+		}
+		const bool dark = 0.299 * bg.red + 0.587 * bg.green + 0.114 * bg.blue < 0.5;
+		s.text = dark ? mxc::Color{0.92, 0.92, 0.92, 1} : mxc::Color{0.1, 0.1, 0.1, 1};
+		s.link = dark ? mxc::Color{0.45, 0.72, 1, 1} : mxc::Color{0.02, 0.35, 0.8, 1};
+		return s;
+	}
+
+	/* Brings the page up to date with the text, the colors and the width. */
+	void prepare(t_object *pv, double w) {
+		const mxmd::Style s = style(pv);
+		const int rev = x->st->ed.revision();
+		const bool hint = x->st->ed.length() == 0 && md()->view == s_auto;
+		if (rev != mRev || hint != mHint || !(s == mStyle)) {
+			mView->set(hint ? "<p>Double-click to write Markdown.</p>" : mxmd::to_html(x->st->ed.text()),
+					   mxmd::style_sheet(s));
+			mRev = rev;
+			mHint = hint;
+			mStyle = s;
+		}
+		mView->layout(w - 2 * kPad);
+	}
+
+	double max_scroll() const { return std::max(0.0, mView->height() + 2 * kPad - x->st->box_h); }
+
+	bool double_click(t_pt pt) {
+		const unsigned now = systime_ms();
+		const bool twice = now - mClickT <= 400 && std::fabs(pt.x - mClick.x) <= 4 && std::fabs(pt.y - mClick.y) <= 4;
+		mClickT = twice ? 0 : now;
+		mClick = pt;
+		return twice;
+	}
+
+	void follow(const std::string &url) {
+		if (url[0] == '#') {
+			double y = 0;
+			if (mView->find(url.substr(1), &y))
+				mScroll = std::max(0.0, std::min(max_scroll(), y));
+			return;
+		}
+		t_atom a;
+		atom_setsym(&a, gensym(url.c_str()));
+		t_object *max = (t_object *)gensym("max")->s_thing;
+		if (mxmd::is_web_url(url) && max)
+			typedmess(max, gensym("launchbrowser"), 1, &a);
+		outlet_anything((t_outlet *)x->outlet, gensym("link"), 1, &a);
+	}
+
+	/* The image at `src`, relative to @file or in Max's search path. Null (also
+	 * remembered) when there is none. */
+	t_jsurface *surface(const std::string &src) {
+		auto it = mImages.find(src);
+		if (it != mImages.end())
+			return it->second;
+		t_jsurface *&s = mImages[src];
+		s = nullptr;
+		const std::string rel = mxmd::image_path(src), file = mxc::resolve(x->file);
+		if (rel.empty())
+			return nullptr;
+		std::string full = mxc::resolve(gensym(rel.c_str()));
+		if (!mxc::is_absolute_path(rel) && !file.empty())
+			full = file.substr(0, file.find_last_of('/') + 1) + rel;
+		char name[MAX_PATH_CHARS];
+		short vol = 0;
+		if (path_frompathname(full.c_str(), &vol, name) == MAX_ERR_NONE)
+			s = jgraphics_image_surface_create_from_file(name, vol);
+		return s;
+	}
+
+	void source(const mxc::Color &c) { jgraphics_set_source_rgba(mG, c.r, c.g, c.b, c.a); }
+	void path(double rx, double ry, double w, double h, double radius) {
+		if (radius <= 0)
+			jgraphics_rectangle(mG, rx, ry, w, h);
+		else if (2 * radius >= w && 2 * radius >= h)
+			jgraphics_ellipse(mG, rx, ry, w, h);
+		else
+			jgraphics_rectangle_rounded(mG, rx, ry, w, h, 2 * radius, 2 * radius);
+	}
+
+	mxc::Syntax mSyntax;
+	std::map<std::string, t_jsurface *> mImages;
+	std::unique_ptr<mxmd::HtmlView> mView;
+	mxmd::Style mStyle;
+	t_jgraphics *mG = nullptr; /* during paint_aside */
+	int mRev = -1;
+	bool mHint = false, mEditing = false;
+	double mScroll = 0;
+	unsigned mClickT = 0;
+	t_pt mClick = {0, 0};
+};
+
+Markdown *lang(t_mxmd *x) { return static_cast<Markdown *>(x->ed.lang); }
+
+/* The editor and the page belong to the main thread; messages may not arrive on it. */
+bool deferred(t_mxmd *x, method m, t_symbol *s, long argc, t_atom *argv) {
+	if (systhread_ismainthread())
+		return false;
+	defer_low(x, m, s, (short)argc, argv);
+	return true;
+}
+
+void md_set(t_mxmd *x, t_symbol *s, long argc, t_atom *argv) {
+	if (!deferred(x, (method)md_set, s, argc, argv))
+		mxc::replace_text(&x->ed, mxc::join_atoms(argc, argv));
+}
+
+void md_html_out(t_mxmd *x, t_symbol *s, long argc, t_atom *argv) {
+	if (!deferred(x, (method)md_html_out, s, argc, argv))
+		lang(x)->send_html();
+}
+
+void md_fit(t_mxmd *x, t_symbol *s, long argc, t_atom *argv) {
+	if (!deferred(x, (method)md_fit, s, argc, argv))
+		lang(x)->fit();
+}
+
+void init(t_class *c) {
+	class_addmethod(c, (method)md_set, "set", A_GIMME, 0);
+	class_addmethod(c, (method)md_set, "code", A_GIMME, 0); /* mx.code's output */
+	class_addmethod(c, (method)md_html_out, "html", A_GIMME, 0);
+	class_addmethod(c, (method)md_fit, "fit", A_GIMME, 0);
+
+	CLASS_ATTR_SYM(c, "view", 0, t_mxmd, view);
+	CLASS_ATTR_LABEL(c, "view", 0, "View");
+	CLASS_ATTR_ENUM(c, "view", 0, "auto split rendered");
+	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "view", 0, "auto");
+
+	CLASS_ATTR_SYM(c, "fontname", 0, t_mxmd, fontname);
+	CLASS_ATTR_LABEL(c, "fontname", 0, "Page Font");
+	CLASS_ATTR_STYLE(c, "fontname", 0, "font");
+	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "fontname", 0, "Arial");
+
+	CLASS_ATTR_LONG(c, "bgfill", 0, t_mxmd, bgfill);
+	CLASS_ATTR_LABEL(c, "bgfill", 0, "Fill Page Background");
+	CLASS_ATTR_STYLE(c, "bgfill", 0, "onoff");
+	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "bgfill", 0, "0");
+
+	CLASS_ATTR_LONG(c, "border", 0, t_mxmd, border);
+	CLASS_ATTR_LABEL(c, "border", 0, "Border");
+	CLASS_ATTR_STYLE(c, "border", 0, "onoff");
+	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "border", 0, "0");
+}
+
+} // namespace
+
+void ext_main(void *r) {
+	s_auto = gensym("auto");
+	s_split = gensym("split");
+	s_rendered = gensym("rendered");
+	mxc::Spec s;
+	s.name = "mx.markdown";
+	s.size = sizeof(t_mxmd);
+	s.create = [](t_mxcode *x) -> mxc::Language * { return new Markdown(x); };
+	s.init = init;
+	s.label = "markdown";
+	s.ext = "md";
+	s.hint = "Markdown | esc: show the page";
+	s.inlet_assist = "set <markdown>, html, fit";
+	s.outlet_assist = "link <url>, html <page>";
+	s.width = 300;
+	s.height = 120;
+	s.titlebar = s.linenumbers = s.frame = false;
+	mxc::register_class(s);
+}

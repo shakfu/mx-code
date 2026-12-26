@@ -291,13 +291,16 @@ Geom mxc::sync_layout(t_mxcode *x) {
 void mxc::view_size(t_mxcode *x, t_object *patcherview) {
 	t_rect r;
 	if (patcherview && jbox_get_rect_for_view((t_object *)x, patcherview, &r) == MAX_ERR_NONE) {
-		x->st->box_w = r.width;
+		x->st->full_w = r.width;
+		x->st->box_w = std::max(0.0, std::min(r.width, x->lang->editor_width(r.width)));
 		x->st->box_h = r.height;
 	}
 }
 
 void mxc::reveal_caret(t_mxcode *x) {
 	State &st = *x->st;
+	if (st.box_w <= 0)
+		return; /* hidden */
 	const Geom g = sync_layout(x);
 	st.layout.ensure_row_visible(st.layout.row_of(st.ed.caret()));
 	if (!x->wrap) {
@@ -711,11 +714,14 @@ static t_max_err mxcode_notify(t_mxcode *x, t_symbol *s, t_symbol *msg, void *se
 
 static void mxcode_focusgained(t_mxcode *x, t_object *patcherview) {
 	x->st->focused = true;
+	x->lang->on_focus(true);
 	redraw(x);
 }
 
 static void mxcode_focuslost(t_mxcode *x, t_object *patcherview) {
 	x->st->focused = false;
+	if (x->lang) /* null while the box is being freed */
+		x->lang->on_focus(false);
 	x->st->comp.close();
 	redraw(x);
 }
@@ -755,7 +761,9 @@ static void set_defaults(t_mxcode *x) {
 	x->theme = gensym(theme_at(0).name.c_str());
 	x->fontsize = 12;
 	x->tabwidth = 4;
-	x->linenumbers = x->titlebar = x->matchbrackets = x->wrap = x->blink = 1;
+	x->linenumbers = s_spec.linenumbers ? 1 : 0;
+	x->titlebar = s_spec.titlebar ? 1 : 0;
+	x->matchbrackets = x->wrap = x->blink = 1;
 	x->completion = x->autoclose = x->autoload = 1;
 	x->statusbar = s_spec.statusbar ? 1 : 0;
 	x->readonly = x->autowrite = 0;
@@ -779,7 +787,8 @@ static void *mxcode_new(t_symbol *s, long argc, t_atom *argv) {
 	boxes()[st.id] = x;
 	set_defaults(x);
 	x->lang = s_spec.create(x); /* sets the adapter's attribute defaults */
-	const long flags = JBOX_DRAWFIRSTIN | JBOX_TRANSPARENT | JBOX_DRAWINLAST | JBOX_HILITE | JBOX_GROWBOTH;
+	const long flags = JBOX_DRAWFIRSTIN | JBOX_TRANSPARENT | JBOX_DRAWINLAST | JBOX_HILITE | JBOX_GROWBOTH |
+					   (s_spec.frame ? 0 : JBOX_NODRAWBOX);
 	jbox_new(&x->box, flags, argc, argv);
 	x->box.b_firstin = (t_object *)x;
 	x->outlet = outlet_new(x, nullptr);
@@ -880,8 +889,8 @@ t_class *mxc::register_class(const Spec &spec) {
 	CLASS_ATTR_FILTER_CLIP(c, "tabwidth", 1, 16);
 	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "tabwidth", 0, "4");
 
-	MXC_FLAG("linenumbers", linenumbers, "1");
-	MXC_FLAG("titlebar", titlebar, "1");
+	MXC_FLAG("linenumbers", linenumbers, spec.linenumbers ? "1" : "0");
+	MXC_FLAG("titlebar", titlebar, spec.titlebar ? "1" : "0");
 	MXC_FLAG("matchbrackets", matchbrackets, "1");
 	MXC_FLAG("wrap", wrap, "1");
 	MXC_FLAG("blink", blink, "1");

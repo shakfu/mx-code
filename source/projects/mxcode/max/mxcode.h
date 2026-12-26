@@ -67,7 +67,8 @@ struct State {
 	Words words;
 	CompletionSession comp;
 	Metrics m;
-	double box_w = 420, box_h = 140; /* last known size (clocks have no view) */
+	double box_w = 420, box_h = 140; /* last known size of the editor (clocks have no view) */
+	double full_w = 420;             /* of the whole box: more than box_w when there is an aside */
 	double hscroll = 0;              /* pixels, only when wrap is off */
 	int goal = -1;                   /* goal cell for visual Up/Down */
 
@@ -100,6 +101,7 @@ struct State {
 	double click_x = 0, click_y = 0;
 	int hover_action = 0, pressed_action = 0; /* title bar buttons */
 	bool autoscroll = false; /* scroll_clock armed */
+	bool aside_down = false, aside_over = false; /* the aside has the button press, the pointer */
 };
 
 /* One run of status bar text. */
@@ -108,6 +110,8 @@ struct StatusPart {
 	int role = RoleText;
 	double alpha = 1;
 };
+
+enum class Mouse { Down, Drag, Up, Move, Leave, Wheel };
 
 /* Per-box language behaviour. Created after the box's defaults are set and
  * before its saved attributes are applied; deleted in free. */
@@ -162,7 +166,17 @@ class Language {
 	/* Extension for the save panel, without the dot. Default Spec::ext. */
 	virtual std::string save_ext();
 
+	/* The aside: a second view, right of the editor, drawn by the adapter.
+	 * `editor_width` is the part of the box the editor keeps; 0 hides the
+	 * editor, and the box then takes no keys. Default: no aside. `r` is
+	 * box-local; `pt` is relative to the aside. */
+	virtual double editor_width(double box_w) { return box_w; }
+	virtual void paint_aside(t_object *patcherview, t_jgraphics *g, const t_rect &r) {}
+	virtual void mouse_aside(Mouse kind, t_object *patcherview, t_pt pt, long modifiers, double dy) {}
+	virtual void paint_border(t_jgraphics *g, double w, double h) {} /* last, over the whole box; see Spec::frame */
+
 	/* Notifications. */
+	virtual void on_focus(bool focused) {}
 	virtual void on_ready() {}        /* end of new(), saved text and @file loaded */
 	virtual void on_edit() {}         /* text changed */
 	virtual void on_move() {}         /* caret or selection moved, text unchanged */
@@ -198,6 +212,8 @@ struct Spec {
 	double width = 420, height = 140;        /* default patching_rect size */
 	WordChars chars = kIdentChars;
 	bool statusbar = false;                  /* has @statusbar */
+	bool frame = true;                       /* Max draws a frame, whatever getdrawparams says */
+	bool titlebar = true, linenumbers = true; /* defaults of the attributes */
 	bool snippets = false;                   /* has @snippets */
 	std::array<const char *, RoleCount> color_attrs = default_color_attrs();
 };

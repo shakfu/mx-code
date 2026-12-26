@@ -12,14 +12,17 @@ Code editor UI objects for Max/MSP: one editor, specialised per language by an a
 | `source/projects/mxcode/repl/` | headless console core: transcript, history, stack, Return rule |
 | `source/projects/mxcode/max/repl/` | console box (`mxcode_repl`): a transcript above an input, run by a language adapter |
 | `source/projects/mx.code/` | plain text editor, the reference adapter |
+| `source/projects/mx.markdown/` | Markdown comment, rendered as HTML (prototype) |
 | `cmake/mxcode.cmake` | `mxcode_add_external`, the CMake helper for an adapter |
 | `source/thirdparty/tree-sitter/` | tree-sitter runtime |
+| `source/thirdparty/md4c/` | Markdown to HTML (v0.6.0), for `mx.markdown` |
+| `source/thirdparty/litehtml/` | HTML and CSS layout, for `mx.markdown` |
 | `source/max-sdk-base/` | Max SDK |
 
 ## Build
 
 ```sh
-make        # libraries, tests, externals/mx.code.mxo
+make        # libraries, tests, externals/mx.code.mxo, externals/mx.markdown.mxo
 make test   # unit tests of mxcode
 ```
 
@@ -28,9 +31,25 @@ Targets macOS and Windows.
 The language adapters (`py_code`, `joy_code`, `csnd_code`, `ck_code`) live in
 [mx-code-adapters](https://github.com/shakfu/mx-code-adapters).
 
+## mx.markdown
+
+A comment that holds GitHub Markdown. In a locked patcher, double-click to edit the source; Esc or a click elsewhere shows the page.
+
+| | |
+|-|-|
+| `@view` | `auto`: page, or source while editing. `split`: source left, live page right. `rendered`: page only |
+| `@bgfill` | 1: theme background. 0 (default): transparent, text colored to suit the patcher background |
+| `@border` | 1: always draw the border. 0 (default): only while editing in `auto` |
+| `@fontname`, `@fontsize`, `@theme`, `@file` | page font, size, colors, source file |
+| `set <markdown>`, `code <markdown>` | replace the source; `code` accepts the output of `mx.code` |
+| `html` (or Cmd-Return in the source) | send `html <page>`, a complete HTML page |
+| `fit` | make the box as tall as the page |
+
+A click on a link sends `link <url>`, and opens `http`, `https` and `mailto` links in the browser. Images load from disk only, relative to `@file` or in Max's search path. Raw HTML is shown as text.
+
 ## Using mx-code from another project
 
-Add it as a submodule and as a CMake subdirectory. As a subproject it builds only `mxcode_core`, `mxcode_max` and the tree-sitter runtime, and defines `mxcode_add_external`. It does not build `mx.code` or its tests, and it leaves the parent's cache alone. Set `MAX_SDK_BASE` first to use the parent's Max SDK:
+Add it as a submodule and as a CMake subdirectory. As a subproject it builds only `mxcode_core`, `mxcode_max` and the tree-sitter runtime, and defines `mxcode_add_external`. It does not build `mx.code`, `mx.markdown` or their tests, and it leaves the parent's cache alone. Set `MAX_SDK_BASE` first to use the parent's Max SDK:
 
 ```cmake
 set(MAX_SDK_BASE ${CMAKE_CURRENT_SOURCE_DIR}/source/max-sdk-base)

@@ -66,7 +66,8 @@ set_target_properties(mxcode_treesitter PROPERTIES C_STANDARD 11 POSITION_INDEPE
 # The library first: externals link to it.
 add_subdirectory(${MXCODE_SOURCE_DIR}/projects/mxcode)
 
-# The reference external.
+# The reference external, and the Markdown comment built on the same box.
 if (MXCODE_TOP_LEVEL)
     add_subdirectory(${MXCODE_SOURCE_DIR}/projects/mx.code)
+    add_subdirectory(${MXCODE_SOURCE_DIR}/projects/mx.markdown)
 endif ()
