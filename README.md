@@ -41,7 +41,7 @@ add_subdirectory(source/thirdparty/mx-code)
 
 See `source/projects/mxcode/max/mxcode.h` and `source/projects/mx.code/`. An external:
 
-1. subclasses `mxc::Language`: its `Syntax` (usually a `TsSyntax` with the grammar and highlight query), and overrides for keys, emitted messages, title, status bar and diagnostics as needed;
+1. subclasses `mxc::Language`: its `Syntax` (usually a `TsSyntax` with the grammar and highlight query), and overrides for keys, emitted messages, title, title bar buttons (`actions`), status bar and diagnostics as needed;
 
 2. optionally extends `t_mxcode`, as its first member, for its own attributes, registered in `Spec::init`;
 
