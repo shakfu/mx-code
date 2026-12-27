@@ -95,7 +95,7 @@ std::string style_sheet(const Style &s) {
 		   "pre code{background:none;padding:0;font-size:1em}"
 		   "blockquote{padding-left:.8em;border-left:3px solid " + rgba(s.text, 0.3) + "}"
 		   "hr{height:0;margin:.8em 0;border:0;border-top:" + rule + "}"
-		   "table{border-collapse:collapse}th,td{padding:.2em .6em;border:" + rule + "}"
+		   "table{border-collapse:collapse;font-size:1em}th,td{padding:.2em .6em;border:" + rule + "}"
 		   "th{" + wash + "font-weight:bold}"
 		   "del{text-decoration:line-through}"
 		   "li.task-list-item{list-style-type:none}"

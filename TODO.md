@@ -4,8 +4,6 @@
 
 ## High
 
-- [ ] `mx.markdown`: table text ignores `@fontsize`. Fixed on `rtl-markdown`: `font-size:1em` in the `table` rule of `markdown.cpp`, with a test.
-
 - [ ] Merge `rtl-markdown` (right-to-left text, `@direction`). Works on macOS.
   - [ ] First, test in Max on Windows with `patchers/test_markdown_rtl.maxpat`: do Arabic letters join? CI cannot check this.
 
