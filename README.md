@@ -64,9 +64,10 @@ After pushing a change here, `scripts/update_hosts.py` moves every repository be
 scripts/update_hosts.py check                  # where each one is; changes nothing
 scripts/update_hosts.py update                 # move them; --test also runs `make test` in each
 scripts/update_hosts.py update py ../joy-max   # only these
+scripts/update_hosts.py update --test --commit # then ask, in each, whether to commit and to push
 ```
 
-It never stages or commits. It skips a repository whose copy of mx-code has local changes.
+Without `--commit` it never stages, commits or pushes. With it, each host gets two questions, commit and push; the commit holds only `source/thirdparty/mx-code`, and a host whose tests fail is not offered. It skips a repository whose copy of mx-code has local changes.
 
 ## Writing an adapter
 

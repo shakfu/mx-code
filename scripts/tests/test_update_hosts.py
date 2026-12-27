@@ -134,3 +134,107 @@ def test_find_hosts_puts_adapters_first(root):
 def test_make_test_result(tmp_path, ok):
     (tmp_path / "Makefile").write_text(f"test:\n\t@{'true' if ok else 'false'}\n")
     assert u.make_test(tmp_path, tmp_path, lambda s: None) is ok
+
+
+def committed_host(root, submodule=True):
+    """A host with mx-code at OLD committed and pushed, and other work in progress."""
+    h = host(root, "h", submodule)
+    for k, v in (("user.name", "t"), ("user.email", "t@example.com"), ("commit.gpgsign", "false")):
+        git(h, "config", k, v)
+    (h / "mine").write_text("1")
+    git(h, "add", "-A")
+    git(h, "commit", "-qm", "first")
+    git(root, "init", "-q", "--bare", "remote.git")
+    git(h, "remote", "add", "origin", str(root / "remote.git"))
+    git(h, "push", "-qu", "origin", "HEAD")
+    (h / "mine").write_text("2")
+    git(h, "add", "mine")
+    return h
+
+
+def run_commit(root, h, *answers, **kw):
+    """Answers the questions in order; returns (status, output, questions)."""
+    lines, asked, left = [], [], list(answers)
+
+    def ask(question):
+        asked.append(question)
+        return left.pop(0)
+
+    status = u.run("update", [h], NEW, root=root / "mx-code", commit=True, ask=ask, out=lines.append, **kw)
+    assert not left
+    return status, "\n".join(lines), asked
+
+
+def pushed(h):
+    git(h, "fetch", "-q")
+    return git(h, "rev-parse", "HEAD") == git(h, "rev-parse", "@{u}")
+
+
+@pytest.mark.parametrize("submodule", [True, False])
+def test_commit_and_push(root, submodule):
+    h = committed_host(root, submodule)
+    status, out, asked = run_commit(root, h, True, True)
+    assert status == 0 and len(asked) == 2 and "not tested" in asked[0]
+    assert git(h, "log", "-1", "--format=%s") == f"update mx-code to {NEW}"
+    assert git(h, "status", "--porcelain", "--", u.SUB) == ""
+    assert all(p.startswith(u.SUB) for p in git(h, "show", "--format=", "--name-only").splitlines())
+    assert git(h, "diff", "--cached", "--name-only") == "mine"  # still staged, not committed
+    assert pushed(h)
+    assert run_commit(root, h)[2] == []  # nothing left to ask
+
+
+def test_declined_steps_are_offered_again(root):
+    h = committed_host(root)
+    first = git(h, "rev-parse", "HEAD")
+    assert run_commit(root, h, False)[0] == 0
+    assert git(h, "rev-parse", "HEAD") == first
+    assert git(h, "diff", "--cached", "--name-only") == "mine"
+    run_commit(root, h, True, False)
+    assert git(h, "rev-parse", "HEAD~1") == first and not pushed(h)
+    _, _, asked = run_commit(root, h, True)
+    assert "push" in asked[0] and pushed(h)
+
+
+def test_failed_tests_are_not_offered(root):
+    h = committed_host(root)
+    (h / "Makefile").write_text("test:\n\t@false\n")
+    status, _, asked = run_commit(root, h, test=True)
+    assert status == 1 and asked == []
+
+
+def test_rejected_push_is_reported(root):
+    h = committed_host(root)
+    git(root, "clone", "-q", "remote.git", "other")
+    git(root / "other", "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "x")
+    git(root / "other", "push", "-q")
+    status, out, _ = run_commit(root, h, True, True)
+    assert status == 1 and "stopped: git push" in out
+
+
+def test_commit_refuses_detached_and_never_committed(root):
+    h = committed_host(root)
+    git(h, "checkout", "-q", "--detach")
+    status, out, asked = run_commit(root, h)
+    assert status == 1 and "detached" in out and asked == []
+    (root / "new").mkdir()
+    n = host(root / "new", "n", True)
+    git(n, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "x")
+    status, out, asked = run_commit(root, n)
+    assert status == 1 and "never committed" in out and asked == []
+
+
+def test_commit_needs_a_pushed_target(root):
+    m = root / "mx-code"
+    git(m, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "local")
+    h = committed_host(root)
+    out = []
+    assert u.run("update", [h], "HEAD", root=m, commit=True, ask=None, out=out.append) == 2
+    assert "not pushed" in out[-1]
+    assert git(h / u.SUB, "rev-parse", "--short=7", "HEAD") == OLD
+
+
+def test_commit_needs_a_terminal(monkeypatch, capsys):
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False, raising=False)
+    with pytest.raises(SystemExit):
+        u.main(["update", "--commit"])
+    assert "terminal" in capsys.readouterr().err

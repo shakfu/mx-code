@@ -211,6 +211,11 @@ std::vector<Mark> Language::marks() {
 	return mErrors;
 }
 
+double Language::border(t_jrgba *c) {
+	*c = x->st->focused ? color(x, RoleCaret) : color(x, RoleText, 0.4);
+	return !x->border ? 0 : x->st->focused ? 2 : 1;
+}
+
 std::string Language::title_right() { return s_spec.label; }
 std::string Language::title_name() { return basename_of(sym_str(x->file)); }
 std::string Language::hint() { return s_spec.hint; }
@@ -763,6 +768,7 @@ static void set_defaults(t_mxcode *x) {
 	x->tabwidth = 4;
 	x->linenumbers = s_spec.linenumbers ? 1 : 0;
 	x->titlebar = s_spec.titlebar ? 1 : 0;
+	x->border = s_spec.border ? 1 : 0;
 	x->matchbrackets = x->wrap = x->blink = 1;
 	x->completion = x->autoclose = x->autoload = 1;
 	x->statusbar = s_spec.statusbar ? 1 : 0;
@@ -788,7 +794,7 @@ static void *mxcode_new(t_symbol *s, long argc, t_atom *argv) {
 	set_defaults(x);
 	x->lang = s_spec.create(x); /* sets the adapter's attribute defaults */
 	const long flags = JBOX_DRAWFIRSTIN | JBOX_TRANSPARENT | JBOX_DRAWINLAST | JBOX_HILITE | JBOX_GROWBOTH |
-					   (s_spec.frame ? 0 : JBOX_NODRAWBOX);
+					   JBOX_NODRAWBOX; /* Max's frame ignores getdrawparams; paint draws the border */
 	jbox_new(&x->box, flags, argc, argv);
 	x->box.b_firstin = (t_object *)x;
 	x->outlet = outlet_new(x, nullptr);
@@ -891,6 +897,7 @@ t_class *mxc::register_class(const Spec &spec) {
 
 	MXC_FLAG("linenumbers", linenumbers, spec.linenumbers ? "1" : "0");
 	MXC_FLAG("titlebar", titlebar, spec.titlebar ? "1" : "0");
+	MXC_FLAG("border", border, spec.border ? "1" : "0");
 	MXC_FLAG("matchbrackets", matchbrackets, "1");
 	MXC_FLAG("wrap", wrap, "1");
 	MXC_FLAG("blink", blink, "1");

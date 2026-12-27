@@ -23,7 +23,6 @@ struct t_mxmd {
 	t_symbol *view;
 	t_symbol *fontname;
 	long bgfill;
-	long border;
 };
 
 t_symbol *s_auto, *s_split, *s_rendered;
@@ -36,7 +35,6 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 		md()->view = s_auto;
 		md()->fontname = gensym("Arial");
 		md()->bgfill = 0;
-		md()->border = 0;
 	}
 	~Markdown() override {
 		mView.reset(); /* frees its fonts through this */
@@ -72,15 +70,13 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 			mEditing = false;
 	}
 
-	void paint_border(t_jgraphics *g, double w, double h) override {
-		if (!md()->border && !mEditing)
-			return;
-		mG = g;
-		mxc::Color c = mEditing ? role(mxc::RoleCaret) : mStyle.text;
-		if (!mEditing)
-			c.a = 0.4;
-		stroke(0.5, 0.5, w - 1, h - 1, 0, 1, c);
-		mG = nullptr;
+	/* Also while editing in place, to show where the box is. */
+	double border(t_jrgba *c) override {
+		if (mEditing)
+			*c = mxc::color(x, mxc::RoleCaret);
+		else
+			*c = {mStyle.text.r, mStyle.text.g, mStyle.text.b, 0.4};
+		return x->border || mEditing ? 1 : 0;
 	}
 
 	void paint_aside(t_object *pv, t_jgraphics *g, const t_rect &r) override {
@@ -382,11 +378,6 @@ void init(t_class *c) {
 	CLASS_ATTR_LABEL(c, "bgfill", 0, "Fill Page Background");
 	CLASS_ATTR_STYLE(c, "bgfill", 0, "onoff");
 	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "bgfill", 0, "0");
-
-	CLASS_ATTR_LONG(c, "border", 0, t_mxmd, border);
-	CLASS_ATTR_LABEL(c, "border", 0, "Border");
-	CLASS_ATTR_STYLE(c, "border", 0, "onoff");
-	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "border", 0, "0");
 }
 
 } // namespace
@@ -407,6 +398,6 @@ void ext_main(void *r) {
 	s.outlet_assist = "link <url>, html <page>";
 	s.width = 300;
 	s.height = 120;
-	s.titlebar = s.linenumbers = s.frame = false;
+	s.titlebar = s.linenumbers = s.border = false;
 	mxc::register_class(s);
 }

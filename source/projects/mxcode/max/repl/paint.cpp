@@ -320,14 +320,21 @@ void repl::paint(t_mxrepl *x, t_object *patcherview) {
 		jgraphics_set_font_size(g, st.m.size);
 	}
 	Painter(x, g, gm).run();
+	if (x->border) { /* as Language::border in box.cpp of the editor */
+		t_jrgba c = st.focused ? color(x, RoleCaret) : color(x, RoleText, 0.4);
+		const double lw = st.focused ? 2 : 1;
+		jgraphics_set_source_jrgba(g, &c);
+		jgraphics_set_line_width(g, lw);
+		jgraphics_rectangle(g, lw / 2, lw / 2, st.box_w - lw, st.box_h - lw);
+		jgraphics_stroke(g);
+	}
 }
 
 void repl::getdrawparams(t_mxrepl *x, t_object *patcherview, t_jboxdrawparams *params) {
 	if (!x->st)
 		return;
-	const bool f = x->st->focused;
-	params->d_borderthickness = f ? 2 : 1;
+	params->d_borderthickness = 0; /* paint draws it */
 	params->d_cornersize = 0;
-	params->d_bordercolor = f ? color(x, RoleCaret) : color(x, RoleText, 0.15);
-	params->d_boxfillcolor = color(x, RoleBg);
+	params->d_bordercolor.alpha = 0;
+	params->d_boxfillcolor.alpha = 0;
 }

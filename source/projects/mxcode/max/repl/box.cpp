@@ -492,7 +492,7 @@ static void set_defaults(t_mxrepl *x) {
 	x->theme = gensym(theme_at(0).name.c_str());
 	x->fontsize = 12;
 	x->tabwidth = 4;
-	x->autoclose = x->completion = x->wrap = x->titlebar = x->savehistory = 1;
+	x->autoclose = x->completion = x->wrap = x->titlebar = x->savehistory = x->border = 1;
 	x->maxlines = 10000;
 	x->scrollspeed = 3;
 	apply_theme(x, theme_at(0), nullptr);
@@ -511,7 +511,8 @@ static void *repl_new(t_symbol *s, long argc, t_atom *argv) {
 	x->st->in_syntax = x->lang->make_syntax();
 	x->st->scratch = x->lang->make_syntax();
 	set_defaults(x);
-	const long flags = JBOX_DRAWFIRSTIN | JBOX_TRANSPARENT | JBOX_DRAWINLAST | JBOX_HILITE | JBOX_GROWBOTH;
+	const long flags = JBOX_DRAWFIRSTIN | JBOX_TRANSPARENT | JBOX_DRAWINLAST | JBOX_HILITE | JBOX_GROWBOTH |
+					   JBOX_NODRAWBOX; /* Max's frame ignores getdrawparams; paint draws the border */
 	jbox_new(&x->box, flags, argc, argv);
 	x->box.b_firstin = (t_object *)x;
 
@@ -615,6 +616,7 @@ t_class *repl::register_class(const Spec &spec_in) {
 	MXR_FLAG("wrap", wrap, "1");
 	MXR_FLAG("titlebar", titlebar, "1");
 	MXR_FLAG("savehistory", savehistory, "1");
+	MXR_FLAG("border", border, "1");
 
 	CLASS_ATTR_LONG(c, "maxlines", 0, t_mxrepl, maxlines);
 	CLASS_ATTR_ACCESSORS(c, "maxlines", NULL, maxlines_set);

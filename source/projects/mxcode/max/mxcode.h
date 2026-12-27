@@ -173,7 +173,10 @@ class Language {
 	virtual double editor_width(double box_w) { return box_w; }
 	virtual void paint_aside(t_object *patcherview, t_jgraphics *g, const t_rect &r) {}
 	virtual void mouse_aside(Mouse kind, t_object *patcherview, t_pt pt, long modifiers, double dy) {}
-	virtual void paint_border(t_jgraphics *g, double w, double h) {} /* last, over the whole box; see Spec::frame */
+
+	/* Line width of the box border, 0 for none, and its color. Default: with
+	 * @border, a thin line, or a thicker one in the caret color while focused. */
+	virtual double border(t_jrgba *c);
 
 	/* Notifications. */
 	virtual void on_focus(bool focused) {}
@@ -212,8 +215,7 @@ struct Spec {
 	double width = 420, height = 140;        /* default patching_rect size */
 	WordChars chars = kIdentChars;
 	bool statusbar = false;                  /* has @statusbar */
-	bool frame = true;                       /* Max draws a frame, whatever getdrawparams says */
-	bool titlebar = true, linenumbers = true; /* defaults of the attributes */
+	bool titlebar = true, linenumbers = true, border = true; /* defaults of the attributes */
 	bool snippets = false;                   /* has @snippets */
 	std::array<const char *, RoleCount> color_attrs = default_color_attrs();
 };
@@ -305,7 +307,7 @@ struct t_mxcode {
 	double fontsize;
 	long tabwidth;
 	long linenumbers, titlebar, matchbrackets, wrap, blink, completion, statusbar, autoclose, autoload;
-	long readonly, autowrite;
+	long readonly, autowrite, border;
 	long blinkduration;
 	double scrollspeed;
 	t_symbol *file;

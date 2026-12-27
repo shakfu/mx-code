@@ -353,6 +353,17 @@ struct Painter {
 	}
 };
 
+void paint_border(t_mxcode *x, t_jgraphics *g) {
+	t_jrgba c;
+	const double lw = x->lang->border(&c);
+	if (lw <= 0)
+		return;
+	jgraphics_set_source_jrgba(g, &c);
+	jgraphics_set_line_width(g, lw);
+	jgraphics_rectangle(g, lw / 2, lw / 2, x->st->full_w - lw, x->st->box_h - lw);
+	jgraphics_stroke(g);
+}
+
 } // namespace
 
 void mxc::paint(t_mxcode *x, t_object *patcherview) {
@@ -367,7 +378,7 @@ void mxc::paint(t_mxcode *x, t_object *patcherview) {
 		jgraphics_restore(g);
 	}
 	if (st.box_w <= 0) {
-		x->lang->paint_border(g, st.full_w, st.box_h);
+		paint_border(x, g);
 		return;
 	}
 	const Geom gm = sync_layout(x);
@@ -380,15 +391,14 @@ void mxc::paint(t_mxcode *x, t_object *patcherview) {
 		jgraphics_set_font_size(g, st.m.size);
 	}
 	Painter(x, g, gm).run();
-	x->lang->paint_border(g, st.full_w, st.box_h);
+	paint_border(x, g);
 }
 
 void mxc::getdrawparams(t_mxcode *x, t_object *patcherview, t_jboxdrawparams *params) {
 	if (!x->st)
 		return;
-	const bool f = x->st->focused;
-	params->d_borderthickness = f ? 2.f : 1.f;
+	params->d_borderthickness = 0; /* paint draws it */
 	params->d_cornersize = 0;
-	params->d_bordercolor = f ? color(x, RoleCaret) : color(x, RoleText, 0.15);
-	params->d_boxfillcolor = color(x, RoleBg);
+	params->d_bordercolor.alpha = 0;
+	params->d_boxfillcolor.alpha = 0;
 }

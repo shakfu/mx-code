@@ -258,7 +258,7 @@ struct t_mxrepl {
 	t_symbol *theme;
 	double fontsize;
 	long tabwidth;
-	long autoclose, completion, wrap, titlebar, savehistory;
+	long autoclose, completion, wrap, titlebar, savehistory, border;
 	long maxlines;
 	double scrollspeed;
 	t_jrgba colors[mxc::RoleCount];
