@@ -185,6 +185,7 @@ class Language {
 	virtual void on_move() {}         /* caret or selection moved, text unchanged */
 	virtual void on_text_reset(const std::string &path) {} /* document replaced by the file at `path` */
 	virtual void on_file_changed() {} /* @file set after new() */
+	virtual void on_save() {}         /* the patcher is about to save the text */
 
   protected:
 	t_mxcode *x;
@@ -217,6 +218,7 @@ struct Spec {
 	bool statusbar = false;                  /* has @statusbar */
 	bool titlebar = true, linenumbers = true, border = true; /* defaults of the attributes */
 	bool snippets = false;                   /* has @snippets */
+	bool textfield = false;                  /* the box has Max's text field; the adapter runs it */
 	std::array<const char *, RoleCount> color_attrs = default_color_attrs();
 };
 

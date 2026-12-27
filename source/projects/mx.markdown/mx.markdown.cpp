@@ -2,7 +2,11 @@
 /* mx.markdown.cpp -- a comment that holds Markdown. The box is mx.code's
  * editor (the source) and its aside (the rendered page); @view picks which are
  * visible. The page is HTML laid out by litehtml and drawn with jgraphics, so
- * it scales, layers and prints like any other box. */
+ * it scales, layers and prints like any other box.
+ *
+ * Max gives an unlocked box no clicks or keys, except through its own text
+ * field. So the box has one: hidden while idle, and with the source, in place
+ * of the page, while Max edits it. */
 
 #include "mxcode/max/mxcode.h"
 
@@ -14,6 +18,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <map>
 
 namespace {
@@ -28,6 +33,7 @@ struct t_mxmd {
 t_symbol *s_auto, *s_split, *s_rendered;
 
 constexpr double kPad = 6;
+constexpr int kSyncField = 1; /* action id */
 
 class Markdown : public mxc::Language, public mxmd::Canvas {
   public:
@@ -60,6 +66,8 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 	/* ---- the page ---- */
 
 	double editor_width(double box_w) override {
+		if (field_editing())
+			return 0;
 		if (md()->view == s_split)
 			return std::floor(box_w / 2);
 		return md()->view == s_auto && mEditing ? box_w : 0;
@@ -72,17 +80,22 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 
 	/* Also while editing in place, to show where the box is. */
 	double border(t_jrgba *c) override {
-		if (mEditing)
+		const bool editing = mEditing || mFieldOn;
+		if (editing)
 			*c = mxc::color(x, mxc::RoleCaret);
 		else
 			*c = {mStyle.text.r, mStyle.text.g, mStyle.text.b, 0.4};
-		return x->border || mEditing ? 1 : 0;
+		return x->border || editing ? 1 : 0;
 	}
 
 	void paint_aside(t_object *pv, t_jgraphics *g, const t_rect &r) override {
 		mG = g;
 		if (md()->bgfill)
 			fill(r.x, r.y, r.width, r.height, 0, role(mxc::RoleBg));
+		if (update_field(pv)) {
+			mG = nullptr;
+			return; /* Max draws the source */
+		}
 		prepare(pv, r.width);
 		mScroll = std::max(0.0, std::min(mScroll, max_scroll()));
 		push_clip(r.x, r.y, r.width, r.height);
@@ -99,6 +112,8 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 	}
 
 	void mouse_aside(mxc::Mouse kind, t_object *pv, t_pt pt, long modifiers, double dy) override {
+		if (field_editing())
+			return;
 		prepare(pv, x->st->full_w - x->st->box_w);
 		const double px = pt.x - kPad, py = pt.y - kPad + mScroll;
 		switch (kind) {
@@ -134,6 +149,41 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 			break;
 		}
 	}
+
+	/* ---- the text field ---- */
+
+	void on_ready() override {
+		t_object *f = field();
+		if (!f)
+			return;
+		object_attr_setchar(f, gensym("visible"), 0); /* only the idle text; the page is there */
+		textfield_set_editonclick(f, 0);
+		textfield_set_selectallonedit(f, 0); /* else the first key replaces the source */
+		textfield_set_wordwrap(f, 1);
+		textfield_set_wantsreturn(f, 1);
+		textfield_set_textmargins(f, kPad, kPad, kPad, kPad);
+		object_attr_setchar(f, gensym("dontsave"), 1); /* jsave has the source */
+		keep_size();
+		sync_field();
+	}
+
+	void on_save() override { take_field(); }
+
+	void action(int id) override {
+		if (id == kSyncField)
+			sync_field();
+	}
+
+	/* The field's text, when Max changed it, becomes the source. */
+	void take_field() {
+		if (!field() || !field_changed())
+			return;
+		mFieldText = field_text();
+		mxc::replace_text(x, mFieldText);
+		mFieldRev = x->st->ed.revision();
+	}
+
+	t_jrgba text_color() const { return {mStyle.text.r, mStyle.text.g, mStyle.text.b, 1}; }
 
 	/* ---- messages ---- */
 
@@ -219,6 +269,79 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 
   private:
 	t_mxmd *md() const { return (t_mxmd *)x; }
+
+	t_object *field() const { return jbox_get_textfield((t_object *)x); }
+	std::string field_text() const {
+		char *t = nullptr;
+		long size = 0; /* the capacity */
+		object_method(field(), gensym("gettextptr"), &t, &size);
+		return t && size > 0 ? std::string(t, strnlen(t, (size_t)size)) : mFieldText;
+	}
+	bool field_editing() const { return field() && object_attr_getlong(field(), gensym("isediting")); }
+	bool field_allowed() const { return !x->readonly && md()->view != s_rendered; }
+
+	/* From paint, which Max calls when editing starts and ends; no other event
+	 * covers both. Changes to the text or the box size wait until after it. */
+	bool update_field(t_object *pv) {
+		if (!field())
+			return false;
+		const bool on = field_editing();
+		if (on != mFieldOn) {
+			mFieldOn = on;
+			mResized = !on;
+			mEditing = false;
+		}
+		if (on)
+			return true;
+		mResized |= field_changed();
+		if (!mResized)
+			keep_size();
+		if (mResized || (field_stale() && !patcherview_get_locked(pv)))
+			mxc::queue_action(x, kSyncField);
+		return false;
+	}
+
+	/* Max's undo of an edit restores the field, and tells the box nothing. */
+	bool field_changed() const {
+		return field_text() != mFieldText;
+	}
+
+	bool field_stale() const {
+		return mFieldRev != x->st->ed.revision() || mFieldAllowed != field_allowed();
+	}
+
+	void sync_field() {
+		t_object *f = field();
+		if (!f || field_editing())
+			return;
+		if (!mResized)
+			keep_size();
+		take_field();
+		if (field_stale()) {
+			mFieldRev = x->st->ed.revision();
+			mFieldAllowed = field_allowed();
+			mFieldText = x->st->ed.text();
+			object_attr_setchar(f, gensym("editwhenunlocked"), mFieldAllowed);
+			object_method(f, gensym("settext"), mFieldText.c_str());
+		}
+		restore_size();
+		mResized = false;
+	}
+
+	/* Max fits the box to the field's text; the box keeps the size it had. */
+	void keep_size() {
+		jbox_get_patching_size((t_object *)x, &mSize);
+		jbox_get_presentation_size((t_object *)x, &mPresSize);
+	}
+	void restore_size() {
+		t_object *b = (t_object *)x;
+		t_size s;
+		if (jbox_get_patching_size(b, &s) == MAX_ERR_NONE && (s.width != mSize.width || s.height != mSize.height))
+			jbox_set_patching_size(b, &mSize);
+		if (jbox_get_presentation_size(b, &s) == MAX_ERR_NONE &&
+			(s.width != mPresSize.width || s.height != mPresSize.height))
+			jbox_set_presentation_size(b, &mPresSize);
+	}
 
 	mxc::Color role(int r) const {
 		const t_jrgba &c = x->colors[r];
@@ -328,6 +451,12 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 	t_jgraphics *mG = nullptr; /* during paint_aside */
 	int mRev = -1;
 	bool mHint = false, mEditing = false;
+	bool mFieldOn = false;	/* Max is editing the text field */
+	bool mResized = false;	/* Max changed the text; the size is not restored yet */
+	int mFieldRev = -1;		/* the source the field has, */
+	std::string mFieldText; /* its text, and whether it can be edited */
+	bool mFieldAllowed = false;
+	t_size mSize = {0, 0}, mPresSize = {0, 0};
 	double mScroll = 0;
 	unsigned mClickT = 0;
 	t_pt mClick = {0, 0};
@@ -358,7 +487,24 @@ void md_fit(t_mxmd *x, t_symbol *s, long argc, t_atom *argv) {
 		lang(x)->fit();
 }
 
+/* Max calls it when editing of the text field ends with a change. */
+void md_enter(t_mxmd *x) { lang(x)->take_field(); }
+
+/* Max asks for the color of the source it edits; else it uses @textcolor. */
+void md_gettextdisplaycolor(t_mxmd *x, t_jrgba *c) { *c = lang(x)->text_color(); }
+
+long md_keyfilter(t_mxmd *x, t_object *patcherview, long *keycode, long *modifiers, long *textcharacter) {
+	if (*keycode != JKEY_ESC)
+		return 1;
+	t_atom rv;
+	object_method_typed(patcherview, gensym("endeditbox"), 0, nullptr, &rv);
+	return 0;
+}
+
 void init(t_class *c) {
+	class_addmethod(c, (method)md_enter, "enter", A_CANT, 0);
+	class_addmethod(c, (method)md_gettextdisplaycolor, "gettextdisplaycolor", A_CANT, 0);
+	class_addmethod(c, (method)md_keyfilter, "keyfilter", A_CANT, 0);
 	class_addmethod(c, (method)md_set, "set", A_GIMME, 0);
 	class_addmethod(c, (method)md_set, "code", A_GIMME, 0); /* mx.code's output */
 	class_addmethod(c, (method)md_html_out, "html", A_GIMME, 0);
@@ -399,5 +545,9 @@ void ext_main(void *r) {
 	s.width = 300;
 	s.height = 120;
 	s.titlebar = s.linenumbers = s.border = false;
+	s.textfield = true;
+	/* Not caretcolor: an attribute adds a method get<name>, and Max calls
+	 * getcaretcolor(box, t_jrgba *) on a box that has a text field. */
+	s.color_attrs[mxc::RoleCaret] = "cursorcolor";
 	mxc::register_class(s);
 }

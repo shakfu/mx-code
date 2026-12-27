@@ -33,13 +33,13 @@ The language adapters (`py_code`, `joy_code`, `csnd_code`, `ck_code`) live in
 
 ## mx.markdown
 
-A comment that holds GitHub Markdown. In a locked patcher, double-click to edit the source; Esc or a click elsewhere shows the page.
+A comment that holds GitHub Markdown. Double-click to edit the source; Esc or a click elsewhere shows the page. In an unlocked patcher the source opens in Max's own text field, like `comment`: plain text, no theme, and the box returns to its size afterwards. `@view rendered` and `@readonly 1` turn editing off.
 
 | | |
 |-|-|
 | `@view` | `auto`: page, or source while editing. `split`: source left, live page right. `rendered`: page only |
 | `@bgfill` | 1: theme background. 0 (default): transparent, text colored to suit the patcher background |
-| `@border` | 1: always draw the border. 0 (default): only while editing in `auto` |
+| `@border` | 1: always draw the border. 0 (default): only while editing in place |
 | `@fontname`, `@fontsize`, `@theme`, `@file` | page font, size, colors, source file |
 | `set <markdown>`, `code <markdown>` | replace the source; `code` accepts the output of `mx.code` |
 | `html` (or Cmd-Return in the source) | send `html <page>`, a complete HTML page |

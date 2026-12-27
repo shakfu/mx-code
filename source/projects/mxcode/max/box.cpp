@@ -735,6 +735,7 @@ static void mxcode_focuslost(t_mxcode *x, t_object *patcherview) {
 
 static void mxcode_jsave(t_mxcode *x, t_dictionary *d) {
 	State &st = *x->st;
+	x->lang->on_save();
 	dictionary_appendstring(d, s_key_text, st.ed.text().c_str());
 	dictionary_appendlong(d, s_key_caret, st.ed.caret());
 	dictionary_appendfloat(d, s_key_scroll, st.layout.scroll_y());
@@ -794,7 +795,8 @@ static void *mxcode_new(t_symbol *s, long argc, t_atom *argv) {
 	set_defaults(x);
 	x->lang = s_spec.create(x); /* sets the adapter's attribute defaults */
 	const long flags = JBOX_DRAWFIRSTIN | JBOX_TRANSPARENT | JBOX_DRAWINLAST | JBOX_HILITE | JBOX_GROWBOTH |
-					   JBOX_NODRAWBOX; /* Max's frame ignores getdrawparams; paint draws the border */
+					   JBOX_NODRAWBOX | /* Max's frame ignores getdrawparams; paint draws the border */
+					   (s_spec.textfield ? JBOX_TEXTFIELD : 0);
 	jbox_new(&x->box, flags, argc, argv);
 	x->box.b_firstin = (t_object *)x;
 	x->outlet = outlet_new(x, nullptr);
@@ -860,7 +862,7 @@ t_class *mxc::register_class(const Spec &spec) {
 	const long size = spec.size > 0 ? spec.size : (long)sizeof(t_mxcode);
 	t_class *c = class_new(spec.name, (method)mxcode_new, (method)mxcode_free, size, 0L, A_GIMME, 0);
 	c->c_flags |= CLASS_FLAG_NEWDICTIONARY;
-	jbox_initclass(c, 0);
+	jbox_initclass(c, spec.textfield ? JBOX_TEXTFIELD : 0);
 
 	class_addmethod(c, (method)mxc::paint, "paint", A_CANT, 0);
 	class_addmethod(c, (method)mxc::getdrawparams, "getdrawparams", A_CANT, 0);
