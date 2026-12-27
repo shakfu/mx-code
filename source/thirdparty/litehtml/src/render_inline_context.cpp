@@ -69,6 +69,7 @@ litehtml::pixel_t litehtml::render_item_inline_context::_render_content(pixel_t 
         });
 
     finish_last_box(true, self_size);
+    reorder_bidi();
 
     if (!m_line_boxes.empty())
     {

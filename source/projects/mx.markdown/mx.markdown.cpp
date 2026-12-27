@@ -27,10 +27,11 @@ struct t_mxmd {
 	t_mxcode ed; /* first */
 	t_symbol *view;
 	t_symbol *fontname;
+	t_symbol *direction;
 	long bgfill;
 };
 
-t_symbol *s_auto, *s_split, *s_rendered;
+t_symbol *s_auto, *s_split, *s_rendered, *s_ltr, *s_rtl;
 
 constexpr double kPad = 6;
 constexpr int kSyncField = 1; /* action id */
@@ -40,6 +41,7 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 	explicit Markdown(t_mxcode *x) : Language(x), mView(new mxmd::HtmlView(*this)) {
 		md()->view = s_auto;
 		md()->fontname = gensym("Arial");
+		md()->direction = s_auto;
 		md()->bgfill = 0;
 	}
 	~Markdown() override {
@@ -188,7 +190,7 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 	/* ---- messages ---- */
 
 	void send_html() {
-		const std::string s = mxmd::page(mxmd::to_html(x->st->ed.text()), mxmd::style_sheet(style(nullptr)));
+		const std::string s = mxmd::page(mxmd::to_html(x->st->ed.text(), direction()), mxmd::style_sheet(style(nullptr)));
 		t_atom a;
 		atom_setsym(&a, gensym(s.c_str()));
 		outlet_anything((t_outlet *)x->outlet, gensym("html"), 1, &a);
@@ -348,6 +350,11 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 		return {c.red, c.green, c.blue, c.alpha};
 	}
 
+	mxmd::Direction direction() const {
+		const t_symbol *d = md()->direction;
+		return d == s_rtl ? mxmd::Direction::Rtl : d == s_ltr ? mxmd::Direction::Ltr : mxmd::Direction::Auto;
+	}
+
 	/* With a background, the theme's colors; without one, black or white text by
 	 * the patcher's own background. */
 	mxmd::Style style(t_object *pv) const {
@@ -378,11 +385,12 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 		const mxmd::Style s = style(pv);
 		const int rev = x->st->ed.revision();
 		const bool hint = x->st->ed.length() == 0 && md()->view == s_auto;
-		if (rev != mRev || hint != mHint || !(s == mStyle)) {
-			mView->set(hint ? "<p>Double-click to write Markdown.</p>" : mxmd::to_html(x->st->ed.text()),
+		if (rev != mRev || hint != mHint || md()->direction != mDirection || !(s == mStyle)) {
+			mView->set(hint ? "<p>Double-click to write Markdown.</p>" : mxmd::to_html(x->st->ed.text(), direction()),
 					   mxmd::style_sheet(s));
 			mRev = rev;
 			mHint = hint;
+			mDirection = md()->direction;
 			mStyle = s;
 		}
 		mView->layout(w - 2 * kPad);
@@ -451,6 +459,7 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 	t_jgraphics *mG = nullptr; /* during paint_aside */
 	int mRev = -1;
 	bool mHint = false, mEditing = false;
+	t_symbol *mDirection = nullptr;
 	bool mFieldOn = false;	/* Max is editing the text field */
 	bool mResized = false;	/* Max changed the text; the size is not restored yet */
 	int mFieldRev = -1;		/* the source the field has, */
@@ -520,6 +529,11 @@ void init(t_class *c) {
 	CLASS_ATTR_STYLE(c, "fontname", 0, "font");
 	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "fontname", 0, "Arial");
 
+	CLASS_ATTR_SYM(c, "direction", 0, t_mxmd, direction);
+	CLASS_ATTR_LABEL(c, "direction", 0, "Text Direction");
+	CLASS_ATTR_ENUM(c, "direction", 0, "auto ltr rtl");
+	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "direction", 0, "auto");
+
 	CLASS_ATTR_LONG(c, "bgfill", 0, t_mxmd, bgfill);
 	CLASS_ATTR_LABEL(c, "bgfill", 0, "Fill Page Background");
 	CLASS_ATTR_STYLE(c, "bgfill", 0, "onoff");
@@ -532,6 +546,8 @@ void ext_main(void *r) {
 	s_auto = gensym("auto");
 	s_split = gensym("split");
 	s_rendered = gensym("rendered");
+	s_ltr = gensym("ltr");
+	s_rtl = gensym("rtl");
 	mxc::Spec s;
 	s.name = "mx.markdown";
 	s.size = sizeof(t_mxmd);

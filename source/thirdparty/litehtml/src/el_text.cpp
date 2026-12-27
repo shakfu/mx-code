@@ -17,6 +17,7 @@ litehtml::el_text::el_text(const char* text, const document::ptr& doc) : element
 void litehtml::el_text::get_content_size( size& sz, pixel_t /*max_width*/ )
 {
 	sz = m_size;
+	m_visual_runs.clear(); // a new layout
 }
 
 void litehtml::el_text::get_text( string& text ) const
@@ -124,8 +125,19 @@ void litehtml::el_text::draw(uint_ptr hdc, pixel_t x, pixel_t y, const position 
 			if(font)
 			{
 				web_color color = el_parent->css().get_color();
-				doc->container()->draw_text(hdc, m_use_transformed ? m_transformed_text.c_str() : m_text.c_str(), font,
-											color, pos);
+				if(m_visual_runs.empty())
+				{
+					doc->container()->draw_text(hdc, shown_text().c_str(), font, color, pos);
+				}
+				for(const auto& run : m_visual_runs)
+				{
+					position run_pos = ri->pos();
+					run_pos.x += x + run.x;
+					run_pos.y += y;
+					run_pos.width = run.width;
+					run_pos.round();
+					doc->container()->draw_text(hdc, run.text.c_str(), font, color, run_pos);
+				}
 			}
 		}
 	}

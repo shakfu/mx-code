@@ -3,6 +3,7 @@
 
 #include "markdown.h"
 
+#include "bidi.h"
 #include "md4c-html.h"
 #include "md4c.h"
 
@@ -10,6 +11,8 @@
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
+#include <iterator>
+#include <vector>
 
 namespace mxmd {
 
@@ -35,6 +38,80 @@ int depth(const std::string &html) {
 	return most;
 }
 
+/* Adds the `dir` attributes to md4c's output. */
+std::string with_directions(const std::string &html, Direction direction) {
+	if (direction == Direction::Ltr || (direction == Direction::Auto && first_direction(html, true) < 0))
+		return html;
+	static const char *const kBlocks[] = {"p",	"h1", "h2", "h3", "h4", "h5",		  "h6",	 "li",
+										  "ul", "ol", "td", "th", "pre", "table", "blockquote", "div", "section"};
+	static const char *const kVoid[] = {"br", "hr", "img", "input"};
+	auto in = [](const auto &list, const std::string &s) { return std::find(std::begin(list), std::end(list), s) != std::end(list); };
+	struct Block {
+		std::string name;
+		size_t at;		/* of the attribute */
+		int parent, rtl; /* index of the block around it; -1 = no letters */
+	};
+	std::vector<Block> blocks;
+	struct Open {
+		int block; /* innermost, -1 = none */
+		bool skip; /* its text sets no direction */
+	};
+	std::vector<Open> open{{-1, false}};
+
+	for (size_t i = 0; i < html.size();) {
+		if (html[i] != '<') {
+			const size_t end = std::min(html.find('<', i), html.size());
+			std::string text = html.substr(i, end - i);
+			for (size_t e = text.find('&'); e != std::string::npos; e = text.find('&')) /* the letters of &lt; are not text */
+				text.erase(e, std::min(text.find(';', e), text.size() - 1) - e + 1);
+			const int rtl = open.back().skip ? -1 : first_direction(text);
+			for (int b = open.back().block; rtl >= 0 && b >= 0; b = blocks[(size_t)b].parent)
+				if (blocks[(size_t)b].rtl < 0)
+					blocks[(size_t)b].rtl = rtl;
+			i = end;
+			continue;
+		}
+		const size_t end = html.find('>', i);
+		if (end == std::string::npos)
+			break;
+		if (html[i + 1] == '/') {
+			if (open.size() > 1)
+				open.pop_back();
+		} else {
+			const size_t stop = html.find_first_of(" />", i + 1);
+			const std::string name = html.substr(i + 1, stop - i - 1);
+			if (!in(kVoid, name)) {
+				Open o = open.back();
+				/* The title of an admonition is English whatever its text is. */
+				const bool title = html.compare(i, end - i, "<p class=\"admonition-title\"") == 0;
+				if (in(kBlocks, name) && !title) {
+					blocks.push_back({name, stop, o.block, name == "pre" ? 0 : direction == Direction::Rtl ? 1 : -1});
+					o.block = (int)blocks.size() - 1;
+				}
+				o.skip = o.skip || title || name == "pre" || name == "code";
+				open.push_back(o);
+			}
+		}
+		i = end + 1;
+	}
+
+	std::string out;
+	size_t from = 0;
+	for (Block &b : blocks) {
+		const int around = b.parent < 0 ? 0 : blocks[(size_t)b.parent].rtl;
+		if (b.rtl < 0)
+			b.rtl = around;
+		/* The bar of these is on the side where the text starts: the style sheet looks for the attribute. */
+		const bool bar = b.name == "blockquote" || b.name == "div";
+		if (b.rtl == around && !(b.rtl && bar))
+			continue;
+		out.append(html, from, b.at - from);
+		out += b.rtl ? " dir=\"rtl\"" : " dir=\"ltr\"";
+		from = b.at;
+	}
+	return out.append(html, from, std::string::npos);
+}
+
 std::string escape(const std::string &s) {
 	std::string o;
 	for (char c : s)
@@ -57,12 +134,12 @@ bool Style::operator==(const Style &o) const {
 	return font == o.font && size == o.size && same(text, o.text) && same(link, o.link);
 }
 
-std::string to_html(const std::string &markdown) {
+std::string to_html(const std::string &markdown, Direction direction) {
 	std::string out;
 	const unsigned flags = MD_DIALECT_GITHUB | MD_FLAG_NOHTML;
 	if (md_html(markdown.data(), (MD_SIZE)markdown.size(), append, &out, flags, 0) != 0 || depth(out) > kMaxDepth)
 		return "<pre>" + escape(markdown) + "</pre>";
-	return out;
+	return with_directions(out, direction);
 }
 
 std::string style_sheet(const Style &s) {
@@ -94,9 +171,14 @@ std::string style_sheet(const Style &s) {
 		   "pre{" + wash + "padding:.5em .7em;border-radius:4px;white-space:pre-wrap}"
 		   "pre code{background:none;padding:0;font-size:1em}"
 		   "blockquote{padding-left:.8em;border-left:3px solid " + rgba(s.text, 0.3) + "}"
+		   "blockquote[dir=rtl]{padding:0 .8em 0 0;border-left:0;border-right:3px solid " + rgba(s.text, 0.3) + "}"
+		   "[dir=rtl]{text-align:right}[dir=ltr]{text-align:left}"
+		   "ul,ol,ul[dir],ol[dir],li[dir]{text-align:left}"
 		   "hr{height:0;margin:.8em 0;border:0;border-top:" + rule + "}"
 		   "table{border-collapse:collapse}th,td{padding:.2em .6em;border:" + rule + "}"
-		   "th{" + wash + "font-weight:bold}"
+		   "th{" + wash + "font-weight:bold}th[dir]{text-align:center}"
+		   "th[align=left],td[align=left]{text-align:left}th[align=center],td[align=center]{text-align:center}"
+		   "th[align=right],td[align=right]{text-align:right}"
 		   "del{text-decoration:line-through}"
 		   "li.task-list-item{list-style-type:none}"
 		   "input{display:inline-block;width:.7em;height:.7em;margin:0 .5em 0 -1.2em;border-radius:2px;"
@@ -104,6 +186,7 @@ std::string style_sheet(const Style &s) {
 		   "input[checked]{background:" + rgba(s.link) + ";border-color:" + rgba(s.link) + "}"
 		   "[class^=\"admonition\"]{margin:0 0 .6em 0}"
 		   "div[class^=\"admonition\"]{padding:.3em .8em;border-left:3px solid " + rgba(s.link) + "}"
+		   "div[dir=rtl]{border-left:0;border-right:3px solid " + rgba(s.link) + "}"
 		   "p.admonition-title{color:" + rgba(s.link) + ";font-weight:bold;text-transform:capitalize;margin-bottom:.2em}"
 		   "section.footnotes{display:block;margin-top:.8em;padding-top:.4em;font-size:.9em;border-top:" + rule + "}";
 }

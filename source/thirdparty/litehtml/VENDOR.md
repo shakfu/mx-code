@@ -5,6 +5,7 @@
 Local changes:
 
 - `include/litehtml/os_types.h`: the argument order of `_snprintf_s` (upstream `d4cbcba7`).
+- `src/render_inline_bidi.cpp` (new): right-to-left text. Called from `render_inline_context`; uses `document_container::bidi_levels` and `bidi_display`, `el_text::visual_run`, `line_box::ends_with_break`.
 - `src/style.cpp`: `text-decoration: none` shifted by -1.
 
 Known upstream crashes at this commit need `colspan`/`rowspan` attributes or CSS gradients (fixed in `70dac22f`, `ead904b7`). `mx.markdown` escapes raw HTML, so its pages contain neither. Take those fixes before allowing raw HTML.

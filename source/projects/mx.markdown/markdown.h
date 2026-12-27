@@ -9,10 +9,15 @@
 
 namespace mxmd {
 
+/* Auto: each block follows its first letter, code aside. Rtl: every block but
+ * code runs right to left. */
+enum class Direction { Auto, Ltr, Rtl };
+
 /* GitHub Markdown (tables, task lists, strikethrough, bare URLs, admonitions,
  * footnotes) to an HTML fragment. Raw HTML is escaped. Text nested deeper than
- * the renderer can recurse becomes one <pre>. */
-std::string to_html(const std::string &markdown);
+ * the renderer can recurse becomes one <pre>. A block has a `dir` attribute
+ * when its direction differs from the block around it. */
+std::string to_html(const std::string &markdown, Direction direction = Direction::Auto);
 
 struct Style {
 	std::string font = "Arial";

@@ -3,6 +3,7 @@
 
 #include "html_view.h"
 
+#include "bidi.h"
 #include "litehtml.h"
 
 #include <algorithm>
@@ -96,6 +97,11 @@ struct HtmlView::Impl : lh::document_container {
 			start = u == ' ';
 		}
 	}
+
+	bool bidi_levels(const std::string &t, bool rtl, std::vector<unsigned char> &levels) override {
+		return mxmd::bidi_levels(t, rtl, levels);
+	}
+	std::string bidi_display(const std::string &run) override { return mxmd::bidi_display(run); }
 
 	/* ---- boxes ---- */
 

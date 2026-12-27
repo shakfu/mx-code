@@ -69,6 +69,11 @@ namespace litehtml
 		virtual void				get_media_features(litehtml::media_features& media) const = 0;
 		virtual void				get_language(litehtml::string& language, litehtml::string& culture) const = 0;
 		virtual litehtml::string	resolve_color(const litehtml::string& /*color*/) const { return litehtml::string(); }
+		// Right-to-left text. One embedding level per byte of `text`; false = nothing to reorder. `rtl`: the base
+		// direction, from the nearest `dir` attribute.
+		virtual bool				bidi_levels(const litehtml::string& /*text*/, bool /*rtl*/, std::vector<unsigned char>& /*levels*/) { return false; }
+		// `run`, all of it right to left, as given to draw_text.
+		virtual litehtml::string	bidi_display(const litehtml::string& run) { return run; }
 		virtual void				split_text(const char* text, const std::function<void(const char*)>& on_word, const std::function<void(const char*)>& on_space);
 
 	protected:

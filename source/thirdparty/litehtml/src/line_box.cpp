@@ -229,6 +229,7 @@ std::list< std::unique_ptr<litehtml::line_box_item> > litehtml::line_box::finish
 				if (m_items.back()->get_el()->src_el()->is_break() ||
 					m_items.back()->get_el()->src_el()->is_white_space())
 				{
+					m_ends_with_break = m_ends_with_break || m_items.back()->get_el()->src_el()->is_break();
 					m_width -= m_items.back()->width();
 					m_items.back()->get_el()->skip(true);
 					m_items.pop_back();
