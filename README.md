@@ -11,8 +11,8 @@ Code editor UI objects for Max/MSP: one editor, specialised per language by an a
 | `source/projects/mxcode/core/` | headless editor: text, undo, wrap, scroll, completion, palette, snippets |
 | `source/projects/mxcode/syntax/` | `Syntax` interface; `TsSyntax`, its tree-sitter base |
 | `source/projects/mxcode/max/` | jbox glue (`mxcode_max`): paint, input, attributes, files |
-| `source/projects/mxcode/repl/` | headless console core: transcript, history, stack, Return rule |
-| `source/projects/mxcode/max/repl/` | console box (`mxcode_repl`): a transcript above an input, run by a language adapter |
+| `source/projects/mxcode/repl/` | headless REPL core: transcript, history, stack, Return rule |
+| `source/projects/mxcode/max/repl/` | REPL box (`mxcode_repl`): a transcript above an input, run by a language adapter |
 | `source/projects/mx.code/` | plain text editor, the reference adapter |
 | `source/projects/mx.markdown/` | Markdown comment, rendered as HTML (prototype) |
 | `cmake/mxcode.cmake` | `mxcode_add_external`, the CMake helper for an adapter |
@@ -32,9 +32,9 @@ Targets macOS and Windows.
 
 ## Language-specific editors
 
-An adapter gives the editor one language: its highlighting, completion and the messages it sends. Some languages also have a console, which runs each input and shows the result. This repository builds none of them; each ships with the project that runs its code.
+An adapter gives the editor one language: its highlighting, completion and the messages it sends. Some languages also have a REPL, which runs each input and shows the result. This repository builds none of them; each ships with the project that runs its code.
 
-| Language | Editor | Console | Project |
+| Language | Editor | REPL | Project |
 |-|-|-|-|
 | Python | `py_code` | `py_repl` | [py](https://github.com/shakfu/py) |
 | Python (pocketpy) | `pktpy_code` | `pktpy_repl` | [pktpy](https://github.com/shakfu/pktpy) |
@@ -50,7 +50,7 @@ An adapter gives the editor one language: its highlighting, completion and the m
 
 `pktpy_repl`, linked to a `pktpy` object by name:
 
-<img src="media/pktpy_repl.png" width="800" alt="The pktpy_repl help patcher: a Python console with highlighted input, and a list of its keys">
+<img src="media/pktpy_repl.png" width="800" alt="The pktpy_repl help patcher: a Python REPL with highlighted input, and a list of its keys">
 
 `ck_code`, which adds, replaces and removes shreds in `chuck~`:
 
@@ -64,7 +64,7 @@ An adapter gives the editor one language: its highlighting, completion and the m
 
 <img src="media/sapf_code.png" width="800" alt="The sapf_code help patcher: SAPF code with syntax highlighting, connected to a sapf~ object, and a list of its keys">
 
-Most adapters are developed in [mx-code-adapters](https://github.com/shakfu/mx-code-adapters). To write one, see [Writing an adapter](#writing-an-adapter) and [Writing a console adapter](#writing-a-console-adapter).
+Most adapters are developed in [mx-code-adapters](https://github.com/shakfu/mx-code-adapters). To write one, see [Writing an adapter](#writing-an-adapter) and [Writing a REPL adapter](#writing-a-repl-adapter).
 
 ## mx.markdown
 
@@ -137,6 +137,6 @@ mxcode_add_external(
 
 The targets are named after the folder; add includes or definitions to them after the call.
 
-## Writing a console adapter
+## Writing a REPL adapter
 
 See `source/projects/mxcode/max/repl/mxrepl.h`; `py_repl` in [py](https://github.com/shakfu/py) is the reference. An external subclasses `mxc::repl::Language` (input grammar, link to its engine object, runs, completeness, completion, interrupt), fills a `mxc::repl::Spec` and calls `mxc::repl::register_class`. Its `CMakeLists.txt` passes `REPL` to `mxcode_add_external`, which links `mxcode_repl` in place of `mxcode_max`.
