@@ -84,6 +84,7 @@ A comment that holds GitHub Markdown. Double-click to edit the source; Esc or a 
 |-|-|
 | `@view` | `auto`: page, or source while editing. `split`: source left, live page right. `rendered`: page only |
 | `@bgfill` | 1: theme background. 0 (default): transparent, text colored to suit the patcher background |
+| `@fitimages` | 1: scale an image wider than the page down to its width. 0 (default): cut it off |
 | `@border` | 1: always draw the border. 0 (default): only while editing in place |
 | `@fontname`, `@fontsize`, `@theme`, `@file` | page font, size, colors, source file |
 | `set <markdown>`, `code <markdown>` | replace the source; `code` accepts the output of `mx.code` |

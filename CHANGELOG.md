@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `mx.markdown`: `@fitimages 1` scales an image wider than the page down to its width. The default, 0, cuts it off.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

@@ -58,3 +58,10 @@ TEST(font_name_cannot_break_the_style_sheet) {
 	s.font = "A\"}p{color:red";
 	CHECK(has(style_sheet(s), "font-family:\"Apcolor:red\""));
 }
+
+TEST(styles_that_differ_in_fit_images_are_not_equal) {
+	Style a, b;
+	CHECK(a == b);
+	b.fit_images = true; /* the page is styled again only when they differ */
+	CHECK(!(a == b));
+}

@@ -27,7 +27,7 @@ struct t_mxmd {
 	t_mxcode ed; /* first */
 	t_symbol *view;
 	t_symbol *fontname;
-	long bgfill;
+	long bgfill, fitimages;
 };
 
 t_symbol *s_auto, *s_split, *s_rendered;
@@ -40,7 +40,7 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 	explicit Markdown(t_mxcode *x) : Language(x), mView(new mxmd::HtmlView(*this)) {
 		md()->view = s_auto;
 		md()->fontname = gensym("Arial");
-		md()->bgfill = 0;
+		md()->bgfill = md()->fitimages = 0;
 	}
 	~Markdown() override {
 		mView.reset(); /* frees its fonts through this */
@@ -354,6 +354,7 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 		mxmd::Style s;
 		s.font = mxc::sym_str(md()->fontname);
 		s.size = std::max(6.0, std::min(48.0, x->fontsize));
+		s.fit_images = md()->fitimages != 0;
 		if (md()->bgfill) {
 			s.text = role(mxc::RoleText);
 			s.link = role(mxc::RoleMatch);
@@ -524,6 +525,11 @@ void init(t_class *c) {
 	CLASS_ATTR_LABEL(c, "bgfill", 0, "Fill Page Background");
 	CLASS_ATTR_STYLE(c, "bgfill", 0, "onoff");
 	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "bgfill", 0, "0");
+
+	CLASS_ATTR_LONG(c, "fitimages", 0, t_mxmd, fitimages);
+	CLASS_ATTR_LABEL(c, "fitimages", 0, "Fit Images to Page Width");
+	CLASS_ATTR_STYLE(c, "fitimages", 0, "onoff");
+	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "fitimages", 0, "0");
 }
 
 } // namespace

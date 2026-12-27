@@ -54,7 +54,8 @@ bool same(const mxc::Color &a, const mxc::Color &b) { return a.r == b.r && a.g =
 } // namespace
 
 bool Style::operator==(const Style &o) const {
-	return font == o.font && size == o.size && same(text, o.text) && same(link, o.link);
+	return font == o.font && size == o.size && same(text, o.text) && same(link, o.link) &&
+		   fit_images == o.fit_images;
 }
 
 std::string to_html(const std::string &markdown) {
@@ -97,7 +98,8 @@ std::string style_sheet(const Style &s) {
 		   "hr{height:0;margin:.8em 0;border:0;border-top:" + rule + "}"
 		   "table{border-collapse:collapse;font-size:1em}th,td{padding:.2em .6em;border:" + rule + "}"
 		   "th{" + wash + "font-weight:bold}"
-		   "del{text-decoration:line-through}"
+		   "del{text-decoration:line-through}" +
+		   std::string(s.fit_images ? "img{max-width:100%}" : "") +
 		   "li.task-list-item{list-style-type:none}"
 		   "input{display:inline-block;width:.7em;height:.7em;margin:0 .5em 0 -1.2em;border-radius:2px;"
 		   "border:1px solid " + rgba(s.text, 0.6) + "}"

@@ -77,6 +77,10 @@
 			<digest>Fill the background of the page</digest>
 			<description>0 (default): transparent, with a text color that suits the patcher background. 1: the background of the theme.</description>
 		</attribute>
+		<attribute name="fitimages" get="1" set="1" type="int" size="1">
+			<digest>Fit images to the page width</digest>
+			<description>0 (default): an image wider than the page is cut off at its right edge. 1: it is scaled down to the width of the page. A smaller image keeps its size.</description>
+		</attribute>
 		<attribute name="theme" get="1" set="1" type="symbol" size="1">
 			<digest>Color preset</digest>
 			<description>One of <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m> and <m>solarized</m>. Sets every color attribute.</description>
