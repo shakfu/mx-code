@@ -161,6 +161,19 @@ litehtml::pixel_t litehtml::render_item_table::_render(pixel_t x, pixel_t y, con
     table_width += table_width_spacing;
     m_grid->calc_horizontal_positions(m_borders, src_el()->css().get_border_collapse(), m_border_spacing_x);
 
+    // Right to left: the first column is the last one from the left
+    const bool rtl = src_el()->is_rtl();
+    if (rtl && m_grid->cols_count())
+    {
+        const pixel_t ends = m_grid->column(0).left + m_grid->column(m_grid->cols_count() - 1).right;
+        for (int col = 0; col < m_grid->cols_count(); col++)
+        {
+            const pixel_t left = m_grid->column(col).left;
+            m_grid->column(col).left = ends - m_grid->column(col).right;
+            m_grid->column(col).right = ends - left;
+        }
+    }
+
     bool row_span_found = false;
 
     // render cells with computed width
@@ -177,12 +190,13 @@ litehtml::pixel_t litehtml::render_item_table::_render(pixel_t x, pixel_t y, con
                 {
                     span_col = m_grid->cols_count() - 1;
                 }
-                pixel_t cell_width = m_grid->column(span_col).right - m_grid->column(col).left;
+                const int left_col = rtl ? span_col : col;
+                pixel_t cell_width = m_grid->column(rtl ? col : span_col).right - m_grid->column(left_col).left;
 
                 //if (cell->el->pos().width != cell_width - cell->el->content_offset_left() -
 				//									 cell->el->content_offset_right())
                 {
-                    cell->el->render(m_grid->column(col).left, 0, self_size.new_width(cell_width), fmt_ctx, true);
+                    cell->el->render(m_grid->column(left_col).left, 0, self_size.new_width(cell_width), fmt_ctx, true);
                     cell->el->pos().width = cell_width - cell->el->content_offset_left() -
 							cell->el->content_offset_right();
                 }

@@ -48,6 +48,7 @@ namespace litehtml
 
 		bool						in_normal_flow()			const;
 		bool						is_inline()					const;	// returns true if element is inline
+		bool						is_rtl()					const;	// the nearest `dir` attribute is "rtl"
 		bool						is_inline_box()				const;	// returns true if element is inline box (inline-table, inline-box, inline-flex)
 		bool						is_block_box()				const;
 		position					get_placement()				const;

@@ -1136,22 +1136,29 @@ void litehtml::html_tag::draw_list_marker( uint_ptr hdc, const position& pos, co
 		}
 	}
 
+	// All markers of a list are on the side where the list starts
+	const element::ptr list = parent();
+	const bool rtl = list && list->is_rtl();
+	const auto mirror = [&](position& p) { if (rtl) p.x = pos.left() + pos.right() - p.right(); };
+
 	if (m_css.get_list_style_type() >= list_style_type_armenian)
 	{
 		auto marker_text = get_list_marker_text(lm.index);
 		if (marker_text.empty())
 		{
+			mirror(lm.pos);
 			get_document()->container()->draw_list_marker(hdc, lm);
 		}
 		else
 		{
 			if(lm.font)
 			{
-				marker_text += ".";
+				marker_text = rtl ? "." + marker_text : marker_text + ".";
 				auto tw = get_document()->container()->text_width(marker_text.c_str(), lm.font);
 				auto text_pos = lm.pos;
 				text_pos.move_to(text_pos.right() - tw, text_pos.y);
 				text_pos.width = tw;
+				mirror(text_pos);
 				text_pos.round();
 				get_document()->container()->draw_text(hdc, marker_text.c_str(), lm.font, lm.color, text_pos);
 			}
@@ -1159,6 +1166,7 @@ void litehtml::html_tag::draw_list_marker( uint_ptr hdc, const position& pos, co
 	}
 	else
 	{
+		mirror(lm.pos);
 		get_document()->container()->draw_list_marker(hdc, lm);
 	}
 }

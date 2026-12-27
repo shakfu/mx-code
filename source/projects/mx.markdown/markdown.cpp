@@ -101,9 +101,16 @@ std::string with_directions(const std::string &html, Direction direction) {
 		const int around = b.parent < 0 ? 0 : blocks[(size_t)b.parent].rtl;
 		if (b.rtl < 0)
 			b.rtl = around;
-		/* The bar of these is on the side where the text starts: the style sheet looks for the attribute. */
-		const bool bar = b.name == "blockquote" || b.name == "div";
-		if (b.rtl == around && !(b.rtl && bar))
+		/* A nested list stays under its item, on the side of the outer list. */
+		static const char *const kLists[] = {"ul", "ol"};
+		for (int p = in(kLists, b.name) ? b.parent : -1; p >= 0; p = blocks[(size_t)p].parent)
+			if (in(kLists, blocks[(size_t)p].name)) {
+				b.rtl = blocks[(size_t)p].rtl;
+				break;
+			}
+		/* The style sheet mirrors these by their own attribute. */
+		static const char *const kMirrored[] = {"blockquote", "div", "ul", "ol", "table"};
+		if (b.rtl == around && !in(kMirrored, b.name))
 			continue;
 		out.append(html, from, b.at - from);
 		out += b.rtl ? " dir=\"rtl\"" : " dir=\"ltr\"";
@@ -173,9 +180,12 @@ std::string style_sheet(const Style &s) {
 		   "blockquote{padding-left:.8em;border-left:3px solid " + rgba(s.text, 0.3) + "}"
 		   "blockquote[dir=rtl]{padding:0 .8em 0 0;border-left:0;border-right:3px solid " + rgba(s.text, 0.3) + "}"
 		   "[dir=rtl]{text-align:right}[dir=ltr]{text-align:left}"
-		   "ul,ol,ul[dir],ol[dir],li[dir]{text-align:left}"
+		   "ul[dir=rtl],ol[dir=rtl]{padding:0 1.8em 0 0}table[dir=rtl]{margin-left:auto}"
+		   "li[dir],li>p[dir]{text-align:left}"
+		   "ul[dir=rtl]>li[dir],ol[dir=rtl]>li[dir]{text-align:right}"
+		   "ul[dir=rtl]>li>p[dir],ol[dir=rtl]>li>p[dir]{text-align:right}"
 		   "hr{height:0;margin:.8em 0;border:0;border-top:" + rule + "}"
-		   "table{border-collapse:collapse}th,td{padding:.2em .6em;border:" + rule + "}"
+		   "table{border-collapse:collapse;font-size:1em}th,td{padding:.2em .6em;border:" + rule + "}"
 		   "th{" + wash + "font-weight:bold}th[dir]{text-align:center}"
 		   "th[align=left],td[align=left]{text-align:left}th[align=center],td[align=center]{text-align:center}"
 		   "th[align=right],td[align=right]{text-align:right}"
@@ -183,6 +193,8 @@ std::string style_sheet(const Style &s) {
 		   "li.task-list-item{list-style-type:none}"
 		   "input{display:inline-block;width:.7em;height:.7em;margin:0 .5em 0 -1.2em;border-radius:2px;"
 		   "border:1px solid " + rgba(s.text, 0.6) + "}"
+		   "li[dir=rtl]>input{margin:0 0 0 .5em}ul[dir=rtl]>li>input,ol[dir=rtl]>li>input{margin:0 -1.2em 0 .5em}"
+		   "ul[dir=rtl]>li[dir=ltr]>input,ol[dir=rtl]>li[dir=ltr]>input{margin:0 .5em 0 0}"
 		   "input[checked]{background:" + rgba(s.link) + ";border-color:" + rgba(s.link) + "}"
 		   "[class^=\"admonition\"]{margin:0 0 .6em 0}"
 		   "div[class^=\"admonition\"]{padding:.3em .8em;border-left:3px solid " + rgba(s.link) + "}"

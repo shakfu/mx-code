@@ -39,7 +39,7 @@ A comment that holds GitHub Markdown. Double-click to edit the source; Esc or a 
 | | |
 |-|-|
 | `@view` | `auto`: page, or source while editing. `split`: source left, live page right. `rendered`: page only |
-| `@direction` | `auto` (default): each block follows its first letter. `ltr`, `rtl`: the whole page; code always runs left to right. Bullets and table columns still run left to right, and so does the source editor |
+| `@direction` | `auto` (default): each block follows its first letter. `ltr`, `rtl`: the whole page; code always runs left to right. The source editor always does |
 | `@bgfill` | 1: theme background. 0 (default): transparent, text colored to suit the patcher background |
 | `@border` | 1: always draw the border. 0 (default): only while editing in place |
 | `@fontname`, `@fontsize`, `@theme`, `@file` | page font, size, colors, source file |

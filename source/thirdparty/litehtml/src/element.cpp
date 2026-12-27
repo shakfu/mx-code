@@ -60,6 +60,13 @@ bool element::is_inline() const
 	return false;
 }
 
+bool element::is_rtl() const
+{
+	const char* dir = get_attr("dir");
+	for(element::ptr el = parent(); el && !dir; el = el->parent()) dir = el->get_attr("dir");
+	return dir && !strcmp(dir, "rtl");
+}
+
 bool element::is_inline_box() const
 {
 	if(	css().get_display() == display_inline_table ||

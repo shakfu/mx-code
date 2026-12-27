@@ -5,7 +5,6 @@
 #include "document_container.h"
 #include "el_text.h"
 #include <algorithm>
-#include <cstring>
 #include <map>
 
 namespace
@@ -102,10 +101,8 @@ void litehtml::render_item_inline_context::reorder_bidi()
 		text += line->ends_with_break() ? "\n" : " ";
 	}
 
-	const char* dir = nullptr;
-	for(element::ptr el = src_el(); el && !dir; el = el->parent()) dir = el->get_attr("dir");
 	std::vector<unsigned char> levels;
-	if(!container->bidi_levels(text, dir && !strcmp(dir, "rtl"), levels) || levels.size() != text.size())
+	if(!container->bidi_levels(text, src_el()->is_rtl(), levels) || levels.size() != text.size())
 	{
 		return;
 	}

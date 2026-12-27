@@ -27,7 +27,7 @@ struct Box {
 
 struct Recorder : Canvas {
 	std::vector<Text> texts;
-	std::vector<Box> fills;
+	std::vector<Box> fills, strokes;
 	void *make_font(const FontSpec &f, double *a, double *d) override {
 		*a = 8;
 		*d = 2;
@@ -40,7 +40,7 @@ struct Recorder : Canvas {
 		texts.push_back({s, x, b, text_width(f, s)});
 	}
 	void fill(double x, double y, double w, double h, double, const mxc::Color &) override { fills.push_back({x, y, w, h}); }
-	void stroke(double, double, double, double, double, double, const mxc::Color &) override {}
+	void stroke(double x, double y, double w, double h, double, double, const mxc::Color &) override { strokes.push_back({x, y, w, h}); }
 	void image(const std::string &, double, double, double, double) override {}
 	void push_clip(double, double, double, double) override {}
 	void pop_clip() override {}
@@ -56,6 +56,7 @@ struct Page {
 	void show(double width) {
 		cv.texts.clear();
 		cv.fills.clear();
+		cv.strokes.clear();
 		v.layout(width);
 		v.draw(0, 0, 0, 0, width, 10000);
 	}
@@ -222,7 +223,62 @@ TEST(quote_bars_are_where_the_text_starts) {
 	CHECK(l.cv.texts[0].x >= 8);
 }
 
-TEST(list_text_stays_beside_its_marker) {
-	Page p("- " H1, 200);
-	CHECK(!p.cv.texts.empty() && p.cv.texts[0].x < 40);
+TEST(list_markers_are_where_the_list_starts) {
+	auto at = [](const Page &p, const std::string &t) {
+		for (const Text &x : p.cv.texts)
+			if (x.s == t)
+				return x;
+		return Text{"", -1, 0, 0};
+	};
+	Page n("1. " H1 "\n2. a", 200);
+	CHECK(at(n, ".1").x > at(n, H1).x + at(n, H1).w); /* a full stop is on the far side of its number */
+	CHECK(at(n, ".2").x > at(n, "a").x + at(n, "a").w);
+	CHECK_EQ(at(n, ".1").x, at(n, ".2").x);
+	CHECK(at(n, ".1").x + at(n, ".1").w <= 200 && at(n, H1).x + at(n, H1).w > 150);
+	/* The mirror image of the same list from left to right. */
+	Page l("1. bbbb", 200);
+	CHECK(std::fabs(at(l, "1.").x - (200 - at(n, ".1").x - at(n, ".1").w)) <= 1);
+	CHECK(std::fabs(at(l, "bbbb").x - (200 - at(n, H1).x - at(n, H1).w)) <= 1);
+
+	Page b("- " H1 "\n- a", 200), m("- a\n- " H1, 200);
+	CHECK(b.cv.fills.size() == 2 && m.cv.fills.size() == 2);
+	for (const Box &f : b.cv.fills)
+		CHECK(f.x > 180 && f.x + f.w <= 200);
+	for (const Box &f : m.cv.fills)
+		CHECK(f.x >= 0 && f.x + f.w < 20);
+	CHECK(at(m, H1).x < 40); /* beside its bullet */
+
+	/* A nested list is indented from the side of the outer one, whatever its own letters are. */
+	for (const char *md : {"- " H1 "\n  - a", "- " H1 "\n- b\n  - a", "- " H1 "\n  1. b\n     - a"}) {
+		Page i(md, 200);
+		CHECK(at(i, "a").x > 100 && at(i, "a").x + at(i, "a").w < at(i, H1).x + at(i, H1).w);
+	}
+	Page o("- a\n  - " H1, 200);
+	CHECK(at(o, H1).x > at(o, "a").x && at(o, H1).x < 80);
+}
+
+TEST(checkboxes_do_not_cover_text) {
+	for (const char *md : {"- [ ] " H1, "- [ ] a", "- [ ] " H1 "\n- [ ] a", "- [ ] a\n- [ ] " H1}) {
+		Page p(md, 200);
+		CHECK(!p.cv.strokes.empty());
+		for (const Box &b : p.cv.strokes) {
+			CHECK(b.x >= 0 && b.x + b.w <= 200);
+			for (const Text &t : p.cv.texts)
+				if (t.base > b.y && t.base - 8 < b.y + b.h)
+					CHECK(t.x >= b.x + b.w || t.x + t.w <= b.x);
+		}
+	}
+	CHECK(Page("- [ ] " H1, 200).cv.strokes[0].x > 170);
+}
+
+TEST(table_columns_run_right_to_left) {
+	Page p("|" H1 "|" H2 "|b|\n|-|-|-|\n|c|d|e|", 300);
+	CHECK_EQ(p.seen(), std::string("b|" H2 "|" H1 "\ne|d|c"));
+	double right = 0;
+	for (const Box &f : p.cv.fills)
+		right = std::max(right, f.x + f.w);
+	CHECK(std::fabs(right - 300) <= 1); /* the table is on the right */
+	for (const Text &t : p.cv.texts)
+		CHECK(t.x >= 0 && t.x + t.w <= 300);
+	CHECK_EQ(Page("|b|" H1 "|\n|-|-|\n|c|d|").seen(), std::string("b|" H1 "\nc|d"));
 }

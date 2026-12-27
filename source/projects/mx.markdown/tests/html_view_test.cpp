@@ -136,6 +136,17 @@ TEST(lists_tables_images) {
 	CHECK_EQ(Page("![x](missing.png)").cv.images, 0);
 }
 
+TEST(tables_follow_the_font_size) {
+	Recorder cv;
+	HtmlView v(cv);
+	Style s;
+	s.size = 20;
+	v.set(to_html("|a|\n|-|\n|b|\n"), style_sheet(s));
+	v.layout(300);
+	v.draw(0, 0, 0, 0, 300, 1000);
+	CHECK(cv.find("b") && cv.find("b")->font.size == 20);
+}
+
 TEST(footnotes_have_targets) {
 	Page p("a[^1]\n\nb\n\n[^1]: note\n");
 	double y = 0;
