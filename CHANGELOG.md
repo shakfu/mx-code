@@ -4,8 +4,6 @@
 
 ## [0.1.0] - 2026-12-27
 
-First version.
-
 ### Added
 
 - `mxcode`: a code editor library for Max. A language adapter supplies the syntax and the messages; the library supplies undo, wrapping, completion, snippets, themes, `@file` and the Max box. The text core has no Max dependency, so it is tested without Max.
@@ -29,3 +27,6 @@ First version.
 - `scripts/update_hosts.py`: moves the projects that use mx-code to `origin/main`. With `--commit` it asks before each commit and each push.
 
 - Builds and tests on macOS and Windows in CI, which also assembles a Max package.
+
+- Reference pages for `mx.code` and `mx.markdown`, in `docs/refpages`. The CI package includes them.
+

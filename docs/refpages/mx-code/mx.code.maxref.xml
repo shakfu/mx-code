@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<?xml-stylesheet href="./_c74_ref.xsl" type="text/xsl"?>
+
+<c74object name="mx.code" module="max" category="U/I">
+	<digest>Plain text code editor</digest>
+	<description>A code editor in the patcher, and the reference editor of the mx-code package. Each evaluation sends the text from the outlet as one <m>code</m> message. The text is saved with the patcher.</description>
+
+	<metadatalist>
+		<metadata name="author">shakfu</metadata>
+		<metadata name="tag">User Interface</metadata>
+		<metadata name="tag">editor</metadata>
+	</metadatalist>
+
+	<inletlist>
+		<inlet id="0" type="message">
+			<digest>Messages and attributes</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id="0" type="message">
+			<digest><m>code</m> and the text, as one symbol</digest>
+		</outlet>
+	</outletlist>
+
+	<objarglist />
+
+	<methodlist>
+		<method name="(keyboard)">
+			<arglist />
+			<digest>Edit and evaluate</digest>
+			<description>Click the box to give it the focus. On Windows, Ctrl replaces Cmd.
+				<br />Shift+Return: send the line, or the selection.
+				<br />Cmd+Return: the same here; a language editor sends the block.
+				<br />Cmd+Shift+Return: send everything, or the selection.
+				<br />Tab after a word: complete it. Up, Down: move in the popup. Tab, Return: accept. Esc: close.
+				<br />Tab elsewhere: indent. Shift+Tab: outdent.
+				<br />Cmd+Z, Cmd+Shift+Z: undo, redo. Cmd+X, Cmd+C, Cmd+V, Cmd+A: cut, copy, paste, select all.
+				<br />Alt+Left, Alt+Right: move by word. Cmd+arrows: move to the ends of the line or the document.</description>
+		</method>
+		<method name="(mouse)">
+			<arglist />
+			<digest>Select, scroll, context menu</digest>
+			<description>Drag to select. Double-click selects a word. Right-click opens the edit menu, which also saves and opens files.</description>
+		</method>
+		<method name="(drag)">
+			<arglist />
+			<digest>Insert the paths of files</digest>
+			<description>A file dropped on the box inserts its path as a string literal.</description>
+		</method>
+		<method name="themes">
+			<arglist />
+			<digest>List the presets</digest>
+			<description>Posts the names of the themes, and the one in use, to the Max console.</description>
+		</method>
+	</methodlist>
+
+	<attributelist>
+		<attribute name="theme" get="1" set="1" type="symbol" size="1">
+			<digest>Color preset</digest>
+			<description>One of <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m> and <m>solarized</m>. Sets every color attribute.</description>
+		</attribute>
+		<attribute name="fontsize" get="1" set="1" type="float" size="1">
+			<digest>Font size</digest>
+			<description>Size of the text, 6 to 48. Default 12.</description>
+		</attribute>
+		<attribute name="tabwidth" get="1" set="1" type="int" size="1">
+			<digest>Spaces per indent</digest>
+			<description>1 to 16. Default 4.</description>
+		</attribute>
+		<attribute name="linenumbers" get="1" set="1" type="int" size="1">
+			<digest>Show line numbers</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="titlebar" get="1" set="1" type="int" size="1">
+			<digest>Show the title bar</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="border" get="1" set="1" type="int" size="1">
+			<digest>Draw the border</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="matchbrackets" get="1" set="1" type="int" size="1">
+			<digest>Highlight the matching bracket</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="wrap" get="1" set="1" type="int" size="1">
+			<digest>Wrap long lines of the text</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="blink" get="1" set="1" type="int" size="1">
+			<digest>Flash what was sent</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="blinkduration" get="1" set="1" type="int" size="1">
+			<digest>Length of the flash, in ms</digest>
+			<description>50 to 5000. Default 500.</description>
+		</attribute>
+		<attribute name="completion" get="1" set="1" type="int" size="1">
+			<digest>Complete words with Tab</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="autoclose" get="1" set="1" type="int" size="1">
+			<digest>Close brackets and quotes as they are typed</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="readonly" get="1" set="1" type="int" size="1">
+			<digest>Turn editing off</digest>
+			<description>Default 0.</description>
+		</attribute>
+		<attribute name="scrollspeed" get="1" set="1" type="float" size="1">
+			<digest>Scroll speed</digest>
+			<description>0.05 to 50. Default 3.</description>
+		</attribute>
+		<attribute name="file" get="1" set="1" type="symbol" size="1">
+			<digest>File of the text</digest>
+			<description>An absolute path, or a name in the Max search path. When it is found, it replaces the text saved in the patcher.</description>
+		</attribute>
+		<attribute name="autoload" get="1" set="1" type="int" size="1">
+			<digest>Read the file when the patcher opens</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="autowrite" get="1" set="1" type="int" size="1">
+			<digest>Write the file after each edit</digest>
+			<description>Default 0.</description>
+		</attribute>
+		<attribute name="bgcolor" get="1" set="1" type="float" size="4">
+			<digest>Background color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="textcolor" get="1" set="1" type="float" size="4">
+			<digest>Text color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="selcolor" get="1" set="1" type="float" size="4">
+			<digest>Selection color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="caretcolor" get="1" set="1" type="float" size="4">
+			<digest>Caret color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="curlinecolor" get="1" set="1" type="float" size="4">
+			<digest>Line of the caret color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="keywordcolor" get="1" set="1" type="float" size="4">
+			<digest>Keywords color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="builtincolor" get="1" set="1" type="float" size="4">
+			<digest>Builtins color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="functioncolor" get="1" set="1" type="float" size="4">
+			<digest>Function names color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="typecolor" get="1" set="1" type="float" size="4">
+			<digest>Types color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="metacolor" get="1" set="1" type="float" size="4">
+			<digest>Directives and constants color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="stringcolor" get="1" set="1" type="float" size="4">
+			<digest>Strings color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="escapecolor" get="1" set="1" type="float" size="4">
+			<digest>String escapes color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="numbercolor" get="1" set="1" type="float" size="4">
+			<digest>Numbers color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="specialcolor" get="1" set="1" type="float" size="4">
+			<digest>Special names color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="commentcolor" get="1" set="1" type="float" size="4">
+			<digest>Comments color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="bracketcolor" get="1" set="1" type="float" size="4">
+			<digest>Brackets color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="operatorcolor" get="1" set="1" type="float" size="4">
+			<digest>Operators color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="matchcolor" get="1" set="1" type="float" size="4">
+			<digest>Matching brackets color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="blinkcolor" get="1" set="1" type="float" size="4">
+			<digest>Evaluation flash color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="barcolor" get="1" set="1" type="float" size="4">
+			<digest>Completion popup and status bar color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="barhighlight" get="1" set="1" type="float" size="4">
+			<digest>Status bar highlight color</digest>
+			<description>No effect here: only language editors have a status bar. RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="errorcolor" get="1" set="1" type="float" size="4">
+			<digest>Errors color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="warningcolor" get="1" set="1" type="float" size="4">
+			<digest>Warnings color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+	</attributelist>
+
+	<seealsolist>
+		<seealso name="mx.markdown" />
+		<seealso name="textedit" />
+	</seealsolist>
+</c74object>

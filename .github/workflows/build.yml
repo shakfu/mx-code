@@ -62,14 +62,21 @@ jobs:
           path: dist
 
       - name: Assemble
+        id: assemble
         run: |
           mkdir -p pkg/mx-code
           for t in dist/externals-*/externals.tar; do tar -xf "$t" -C pkg/mx-code; done
-          cp -R help media README.md LICENSE pkg/mx-code/
-          (cd pkg && zip -qry ../mx-code.zip mx-code)
-          unzip -l mx-code.zip
+          cp -R help README.md LICENSE pkg/mx-code/
+          mkdir pkg/mx-code/docs && cp -R docs/refpages pkg/mx-code/docs/
+          version=$(sed -n 's/^project(mx-code VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          test -n "$version"
+          zip="mx-code-$version-$(git rev-parse --short HEAD).zip"
+          (cd pkg && zip -qry "../$zip" mx-code)
+          unzip -l "$zip"
+          echo "zip=$zip" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      # archive: false uploads the zip as it is, under its own name (v7 and later).
+      - uses: actions/upload-artifact@v7
         with:
-          name: mx-code
-          path: mx-code.zip
+          path: ${{ steps.assemble.outputs.zip }}
+          archive: false
