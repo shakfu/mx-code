@@ -136,6 +136,12 @@ def test_make_test_result(tmp_path, ok):
     assert u.make_test(tmp_path, tmp_path, lambda s: None) is ok
 
 
+def test_make_test_sets_pwd(tmp_path):
+    (tmp_path / "Makefile").write_text("test:\n\t@test '$(PWD)' = '$(CURDIR)'\n")
+    host = tmp_path.resolve()
+    assert u.make_test(host, host, lambda s: None)
+
+
 def committed_host(root, submodule=True):
     """A host with mx-code at OLD committed and pushed, and other work in progress."""
     h = host(root, "h", submodule)

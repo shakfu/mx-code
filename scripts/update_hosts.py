@@ -20,6 +20,7 @@ check exits 1 when a host is behind or needs attention; update, when one was
 skipped or failed.
 """
 import argparse
+import os
 import subprocess
 import sys
 import tempfile
@@ -142,8 +143,10 @@ def mentions(host, commit):
 
 def make_test(host, logs, out):
     log = logs / f"{host.name}.log"
+    env = {**os.environ, "PWD": str(host)}  # cwd= leaves PWD as it was, and a Makefile may use $(PWD)
     with log.open("wb") as f:
-        ok = subprocess.run(["make", "test"], cwd=host, stdout=f, stderr=subprocess.STDOUT).returncode == 0
+        ok = subprocess.run(["make", "test"], cwd=host, env=env, stdout=f,
+                            stderr=subprocess.STDOUT).returncode == 0
     out(f"{'':18} make test {'passed' if ok else 'FAILED'}: {log}")
     return ok
 
