@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)
-project(mx-code C CXX)
+project(mx-code VERSION 0.1.0 LANGUAGES C CXX)
 
 # As a subproject (a host or mx-code-adapters): libraries and the helper only.
 if (CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
@@ -68,6 +68,7 @@ add_subdirectory(${MXCODE_SOURCE_DIR}/projects/mxcode)
 
 # The reference external, and the Markdown comment built on the same box.
 if (MXCODE_TOP_LEVEL)
+    set(PACKAGE_VERSION ${PROJECT_VERSION}) # the Max SDK writes it to Info.plist
     add_subdirectory(${MXCODE_SOURCE_DIR}/projects/mx.code)
     add_subdirectory(${MXCODE_SOURCE_DIR}/projects/mx.markdown)
 endif ()
