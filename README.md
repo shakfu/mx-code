@@ -2,6 +2,8 @@
 
 Code editor UI objects for Max/MSP: one editor, specialised per language by an adapter.
 
+<img src="media/mx-code.png" width="800" alt="The mx.code editor in its help patcher, with line numbers and the onedark theme">
+
 ## Layout
 
 | Path | What |
@@ -28,12 +30,55 @@ make test   # unit tests of mxcode
 
 Targets macOS and Windows.
 
-The language adapters (`py_code`, `joy_code`, `csnd_code`, `ck_code`) live in
-[mx-code-adapters](https://github.com/shakfu/mx-code-adapters).
+## Language-specific editors
+
+An adapter gives the editor one language: its highlighting, completion and the messages it sends. Some languages also have a console, which runs each input and shows the result. This repository builds none of them; each ships with the project that runs its code.
+
+| Language | Editor | Console | Project |
+|-|-|-|-|
+| Python | `py_code` | `py_repl` | [py](https://github.com/shakfu/py) |
+| Python (pocketpy) | `pktpy_code` | `pktpy_repl` | [pktpy](https://github.com/shakfu/pktpy) |
+| ChucK | `ck_code` | | [chuck-max](https://github.com/shakfu/chuck-max) |
+| Csound | `csnd_code` | | [csound_tilde](https://github.com/shakfu/csound_tilde) |
+| Joy | `joy_code` | | [joy-max](https://github.com/shakfu/joy-max) |
+| SAPF | `sapf_code` | `sapf_repl` | [sapf-max](https://github.com/shakfu/sapf-max) |
+| Max messages | `max_code` | `max_repl` | [max-scripting](https://github.com/shakfu/max-scripting) |
+
+`pktpy_code`, connected to the `pktpy` object that runs its code:
+
+<img src="media/pktpy_code.png" width="700" alt="The pktpy_code help patcher: a Python class with syntax highlighting, connected to a pktpy object">
+
+`pktpy_repl`, linked to a `pktpy` object by name:
+
+<img src="media/pktpy_repl.png" width="800" alt="The pktpy_repl help patcher: a Python console with highlighted input, and a list of its keys">
+
+`ck_code`, which adds, replaces and removes shreds in `chuck~`:
+
+<img src="media/ck_code.png" width="800" alt="The ck_code help patcher: a ChucK program with syntax highlighting, connected to a chuck~ object, and a list of its keys">
+
+`csnd_code`, which sends an instrument, a score line or a whole document to `csound~`:
+
+<img src="media/csnd_code.png" width="800" alt="The csnd_code help patcher: a Csound document with syntax highlighting, connected to a csound~ object, and a list of its keys">
+
+`sapf_code`, whose status bar shows the help of the word under the caret:
+
+<img src="media/sapf_code.png" width="800" alt="The sapf_code help patcher: SAPF code with syntax highlighting, connected to a sapf~ object, and a list of its keys">
+
+Most adapters are developed in [mx-code-adapters](https://github.com/shakfu/mx-code-adapters). To write one, see [Writing an adapter](#writing-an-adapter) and [Writing a console adapter](#writing-a-console-adapter).
 
 ## mx.markdown
 
 A comment that holds GitHub Markdown. Double-click to edit the source; Esc or a click elsewhere shows the page. In an unlocked patcher the source opens in Max's own text field, like `comment`: plain text, no theme, and the box returns to its size afterwards. `@view rendered` and `@readonly 1` turn editing off.
+
+<img src="media/mx-markdown.png" width="800" alt="Two Markdown comments in a patcher: headings and text with a border, and quotes in American Typewriter">
+
+`@view split` shows the source beside the live page:
+
+<img src="media/mx-markdown-split.png" width="800" alt="Split view: Markdown source on the left, the rendered page on the right">
+
+`help/mx.markdown.maxhelp` shows lists, tasks, tables, admonitions and messages:
+
+<img src="media/mx-markdown-help.png" width="800" alt="The mx.markdown help patcher, with a numbered list, a table, a tip and a split view">
 
 | | |
 |-|-|

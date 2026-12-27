@@ -65,7 +65,7 @@ jobs:
         run: |
           mkdir -p pkg/mx-code
           for t in dist/externals-*/externals.tar; do tar -xf "$t" -C pkg/mx-code; done
-          cp -R help README.md LICENSE pkg/mx-code/
+          cp -R help media README.md LICENSE pkg/mx-code/
           (cd pkg && zip -qry ../mx-code.zip mx-code)
           unzip -l mx-code.zip
 

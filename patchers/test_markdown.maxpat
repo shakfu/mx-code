@@ -13,17 +13,30 @@
         "boxes": [
             {
                 "box": {
-                    "file": "",
-                    "fontface": 0,
-                    "id": "obj-2",
-                    "maxclass": "mx.markdown",
-                    "mx.markdown_caret": 610,
-                    "mx.markdown_scroll": 25.0,
-                    "mx.markdown_text": "So she was considering in her own mind (as well as she could, for the hot day made her feel very sleepy and stupid), whether the pleasure of making a daisy-chain would be worth the trouble of getting up and picking the daisies, when suddenly a White Rabbit with pink eyes ran close by her.\n\nThere was nothing so very remarkable in that; nor did Alice think it so very much out of the way to hear the Rabbit say to itself, “Oh dear! Oh dear! I shall be late!” (when she thought it over afterwards, it occurred to her that she ought to have wondered at this, but at the time it all seemed quite natural); but when the Rabbit actually took a watch out of its waistcoat-pocket, and looked at it, and then hurried on, Alice started to her feet, for it flashed across her mind that she had never before seen a rabbit with either a waistcoat-pocket, or a watch to take out of it, and burning with curiosity, she ran across the field after it, and fortunately was just in time to see it pop down a large rabbit-hole under the hedge.\n\nIn another moment down went Alice after it, never once considering how in the world she was to get out again.\n\nThe rabbit-hole went straight on like a tunnel for some way, and then dipped suddenly down, so suddenly that Alice had not a moment to think about stopping herself before she found herself falling down a very deep well.\n\n\n",
+                    "attr": "fontname",
+                    "id": "obj-3",
+                    "maxclass": "attrui",
                     "numinlets": 1,
                     "numoutlets": 1,
                     "outlettype": [ "" ],
-                    "patching_rect": [ 410.0, 54.0, 371.0, 412.0 ]
+                    "parameter_enable": 0,
+                    "patching_rect": [ 410.0, 54.0, 380.0, 22.0 ]
+                }
+            },
+            {
+                "box": {
+                    "file": "",
+                    "fontface": 0,
+                    "fontname": "American Typewriter",
+                    "id": "obj-2",
+                    "maxclass": "mx.markdown",
+                    "mx.markdown_caret": 335,
+                    "mx.markdown_scroll": 25.0,
+                    "mx.markdown_text": "\n> In another moment down went Alice after it, never once considering how in the world she was to get out again.\n\n> The rabbit-hole went straight on like a tunnel for some way, and then dipped suddenly down, so suddenly that Alice had not a moment to think about stopping herself before she found herself falling down a very deep well.\n\nAlice went down the rabbit hole out of **curiosity, rather than deliberate intention**.\n\nAt the beginning of *Alice’s Adventures in Wonderland*, Alice is bored sitting beside her sister. When she sees a White Rabbit take a watch out of its waistcoat pocket, she becomes fascinated by the impossibility of what she has witnessed:\n\n> Burning with curiosity, she ran across the field after it, and fortunately was just in time to see it pop down a large rabbit-hole under the hedge.\n\n",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "patching_rect": [ 410.0, 88.0, 372.0, 340.0 ]
                 }
             },
             {
@@ -52,6 +65,7 @@
             },
             {
                 "box": {
+                    "border": 1,
                     "file": "",
                     "fontface": 0,
                     "id": "obj-md",
@@ -81,6 +95,12 @@
                 "patchline": {
                     "destination": [ "obj-md", 0 ],
                     "source": [ "obj-1", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-2", 0 ],
+                    "source": [ "obj-3", 0 ]
                 }
             },
             {
