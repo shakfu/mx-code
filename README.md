@@ -83,7 +83,7 @@ A comment that holds GitHub Markdown. Double-click to edit the source; Esc or a 
 | | |
 |-|-|
 | `@view` | `auto`: page, or source while editing. `split`: source left, live page right. `rendered`: page only |
-| `@bgfill` | 1: theme background. 0 (default): transparent, text colored to suit the patcher background |
+| `@bgfill` | 1: theme background, hides patch cords behind the box. 0 (default): transparent, text colored to suit the patcher background |
 | `@fitimages` | 1: scale an image wider than the page down to its width. 0 (default): cut it off |
 | `@border` | 1: always draw the border. 0 (default): only while editing in place |
 | `@fontname`, `@fontsize`, `@theme`, `@file` | page font, size, colors, source file |
@@ -92,6 +92,10 @@ A comment that holds GitHub Markdown. Double-click to edit the source; Esc or a 
 | `fit` | make the box as tall as the page |
 
 A click on a link sends `link <url>`, and opens `http`, `https` and `mailto` links in the browser. Images load from disk only, relative to `@file` or in Max's search path. Raw HTML is shown as text.
+
+`patchers/tests/test_markdown_images.maxpat` shows images from both places, and `@fitimages`:
+
+<img src="media/mx-markdown-images.png" width="800" alt="Images in Markdown comments: from Max's search path, relative to @file, in a table and in a link; below, a wide image cut off with @fitimages 0 and scaled to fit with @fitimages 1">
 
 ## Using mx-code from another project
 
