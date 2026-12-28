@@ -75,7 +75,7 @@
 		</attribute>
 		<attribute name="bgfill" get="1" set="1" type="int" size="1">
 			<digest>Fill the background of the page</digest>
-			<description>0 (default): transparent, with a text color that suits the patcher background. 1: the background of the theme.</description>
+			<description>0 (default): transparent, with a text color that suits the patcher background. 1: the background of the theme, which hides patch cords behind the box.</description>
 		</attribute>
 		<attribute name="fitimages" get="1" set="1" type="int" size="1">
 			<digest>Fit images to the page width</digest>
