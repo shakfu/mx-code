@@ -15,6 +15,7 @@
 #include "ext_systime.h"
 #include "html_view.h"
 #include "markdown.h"
+#include "markdown_pairs.h"
 #include "markdown_syntax.h"
 #include "mxcode/core/paths.h"
 
@@ -63,6 +64,14 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 			return true;
 		}
 		return false;
+	}
+
+	bool type_pair(uint32_t cp) override { return !in_code_block() && mxmd::type_marker(x->st->ed, cp); }
+	bool backspace_pair() override { return !in_code_block() && mxmd::backspace_marker(x->st->ed); }
+	bool in_code_block() {
+		const mxc::Editor &ed = x->st->ed;
+		mSyntax.update(ed.text(), ed.revision());
+		return mSyntax.in_code_block(ed.line_of(ed.caret()));
 	}
 
 	/* ---- the page ---- */
@@ -516,28 +525,38 @@ void init(t_class *c) {
 	class_addmethod(c, (method)md_html_out, "html", A_GIMME, 0);
 	class_addmethod(c, (method)md_fit, "fit", A_GIMME, 0);
 
+	/* This box evaluates and checks nothing, and has no status bar. */
+	for (const char *unused : {"blink", "blinkduration", "blinkcolor", "barhighlight", "functioncolor", "bracketcolor",
+							   "errorcolor", "warningcolor"})
+		CLASS_ATTR_INVISIBLE(c, unused, 0);
+
 	CLASS_ATTR_SYM(c, "view", 0, t_mxmd, view);
 	CLASS_ATTR_LABEL(c, "view", 0, "View");
+	CLASS_ATTR_CATEGORY(c, "view", 0, "Appearance");
 	CLASS_ATTR_ENUM(c, "view", 0, "auto split rendered");
 	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "view", 0, "auto");
 
 	CLASS_ATTR_SYM(c, "fontname", 0, t_mxmd, fontname);
 	CLASS_ATTR_LABEL(c, "fontname", 0, "Page Font");
+	CLASS_ATTR_CATEGORY(c, "fontname", 0, "Appearance");
 	CLASS_ATTR_STYLE(c, "fontname", 0, "font");
 	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "fontname", 0, "Arial");
 
 	CLASS_ATTR_LONG(c, "bgfill", 0, t_mxmd, bgfill);
 	CLASS_ATTR_LABEL(c, "bgfill", 0, "Fill Page Background");
+	CLASS_ATTR_CATEGORY(c, "bgfill", 0, "Appearance");
 	CLASS_ATTR_STYLE(c, "bgfill", 0, "onoff");
 	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "bgfill", 0, "0");
 
 	CLASS_ATTR_LONG(c, "fitimages", 0, t_mxmd, fitimages);
 	CLASS_ATTR_LABEL(c, "fitimages", 0, "Fit Images to Page Width");
+	CLASS_ATTR_CATEGORY(c, "fitimages", 0, "Appearance");
 	CLASS_ATTR_STYLE(c, "fitimages", 0, "onoff");
 	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "fitimages", 0, "0");
 
 	CLASS_ATTR_LONG(c, "editlocked", 0, t_mxmd, editlocked);
 	CLASS_ATTR_LABEL(c, "editlocked", 0, "Edit When Locked");
+	CLASS_ATTR_CATEGORY(c, "editlocked", 0, "Behavior");
 	CLASS_ATTR_STYLE(c, "editlocked", 0, "onoff");
 	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "editlocked", 0, "0");
 }
@@ -565,5 +584,17 @@ void ext_main(void *r) {
 	/* Not caretcolor: an attribute adds a method get<name>, and Max calls
 	 * getcaretcolor(box, t_jrgba *) on a box that has a text field. */
 	s.color_attrs[mxc::RoleCaret] = "cursorcolor";
+	s.color_labels[mxc::RoleKeyword] = "Heading Color";
+	s.color_labels[mxc::RoleBuiltin] = "Emphasis Color";
+	s.color_labels[mxc::RoleType] = "Link Text Color";
+	s.color_labels[mxc::RoleMeta] = "URL, Fence and Admonition Color";
+	s.color_labels[mxc::RoleString] = "Code Color";
+	s.color_labels[mxc::RoleEscape] = "Backslash Escape Color";
+	s.color_labels[mxc::RoleNumber] = "Task Box Color";
+	s.color_labels[mxc::RoleSpecial] = "Strong Emphasis Color";
+	s.color_labels[mxc::RoleComment] = "Quote, Rule and Struck Text Color";
+	s.color_labels[mxc::RoleOperator] = "List Marker and Table Line Color";
+	s.color_labels[mxc::RoleMatch] = "Matching Bracket and Page Link Color";
+	s.color_labels[mxc::RoleBar] = "Completion Popup Color";
 	mxc::register_class(s);
 }

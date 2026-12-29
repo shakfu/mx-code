@@ -128,6 +128,11 @@ class Language {
 	 * the rest, so the common bindings stay the same in every adapter. */
 	virtual bool key(long keycode, bool cmd, bool shift, bool alt);
 
+	/* With @autoclose, runs before the editor types `cp` or deletes back one
+	 * character; true = handled. For pairs other than brackets and quotes. */
+	virtual bool type_pair(uint32_t cp) { return false; }
+	virtual bool backspace_pair() { return false; }
+
 	/* Sends evaluated code. `action` is the value given to evaluate().
 	 * Default: `<Spec::eval_selector> <code>` as one symbol. */
 	virtual void emit(const std::string &code, const EvalSpan &span, EvalMode mode, int action);
@@ -197,6 +202,10 @@ class Language {
 };
 
 std::array<const char *, RoleCount> default_color_attrs(); /* "bgcolor", ..., "warningcolor" */
+std::array<const char *, RoleCount> default_color_labels(); /* "Background Color", ... */
+/* Inspector labels and categories of the shared attributes that `c` has. */
+void label_attrs(t_class *c, const std::array<const char *, RoleCount> &color_attrs,
+				 const std::array<const char *, RoleCount> &color_labels);
 
 struct Spec {
 	const char *name = nullptr;              /* class name, e.g. "py_code" */
@@ -220,6 +229,7 @@ struct Spec {
 	bool snippets = false;                   /* has @snippets */
 	bool textfield = false;                  /* the box has Max's text field; the adapter runs it */
 	std::array<const char *, RoleCount> color_attrs = default_color_attrs();
+	std::array<const char *, RoleCount> color_labels = default_color_labels(); /* inspector */
 };
 
 const Spec &spec();

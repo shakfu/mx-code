@@ -14,6 +14,7 @@ class MarkdownSyntax : public mxc::Syntax {
   public:
 	void update(const std::string &text, int revision) override;
 	const std::vector<mxc::Token> &tokens(int line) override;
+	bool in_code_block(int line) const { return mKinds[(size_t)line] == Line::Code; } /* after update() */
 
   private:
 	enum class Line : char { Text, Fence, Code };

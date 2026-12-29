@@ -302,6 +302,11 @@ bool Editor::insert(const std::string &s) {
 	return true;
 }
 
+bool Editor::replace(int start, int end, const std::string &s, int anchor, int caret) {
+	edit(start, end, s, anchor, caret, Group::None, false);
+	return true;
+}
+
 bool Editor::type_char(uint32_t codepoint, bool autoclose) {
 	const std::string ch = utf8_encode(codepoint);
 	if (ch.empty())

@@ -45,6 +45,9 @@ struct t_mxrepl;
 namespace mxc {
 
 std::array<const char *, RoleCount> default_color_attrs(); /* mxcode.h: "bgcolor", ..., "warningcolor" */
+std::array<const char *, RoleCount> default_color_labels();
+void label_attrs(t_class *c, const std::array<const char *, RoleCount> &color_attrs,
+				 const std::array<const char *, RoleCount> &color_labels);
 
 namespace repl {
 
@@ -112,6 +115,7 @@ struct Spec {
 	const char *assist = "run <code>, clear, history clear, attributes";
 	WordChars chars = kIdentChars;
 	std::array<const char *, RoleCount> color_attrs = default_color_attrs();
+	std::array<const char *, RoleCount> color_labels = default_color_labels(); /* inspector */
 };
 
 const Spec &spec();

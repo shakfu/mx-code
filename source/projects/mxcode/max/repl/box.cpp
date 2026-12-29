@@ -8,6 +8,7 @@
 #include "ext_systime.h"
 #include "jpatcher_syms.h"
 #include "mxcode/max/platform/clipboard.h"
+#include "mxcode/max/platform/deadkeys.h"
 
 #include <algorithm>
 #include <cmath>
@@ -564,6 +565,7 @@ t_class *repl::register_class(const Spec &spec_in) {
 	s_key_input = gensym((prefix + "_input").c_str());
 	s_key_history = gensym((prefix + "_history").c_str());
 	jpatcher_syms_init();
+	watch_dead_keys();
 
 	const long size = s_spec.size ? s_spec.size : (long)sizeof(t_mxrepl);
 	t_class *c = class_new(s_spec.name, (method)repl_new, (method)repl_free, size, 0L, A_GIMME, 0);
@@ -596,6 +598,7 @@ t_class *repl::register_class(const Spec &spec_in) {
 	if (s_spec.target_label)
 		CLASS_ATTR_LABEL(c, ta, 0, s_spec.target_label);
 	CLASS_ATTR_DEFAULT_SAVE(c, ta, 0, s_spec.target_default);
+	CLASS_ATTR_CATEGORY(c, ta, 0, "Behavior");
 	CLASS_ATTR_BASIC(c, ta, 0);
 
 	CLASS_ATTR_SYM(c, "theme", 0, t_mxrepl, theme);
@@ -639,7 +642,7 @@ t_class *repl::register_class(const Spec &spec_in) {
 	}
 
 	CLASS_ATTR_RGBA(c, "promptcolor", 0, t_mxrepl, promptcolor);
-	CLASS_ATTR_STYLE_LABEL(c, "promptcolor", 0, "rgba", "Prompt Color");
+	CLASS_ATTR_STYLE(c, "promptcolor", 0, "rgba");
 	{
 		const Color &k = theme_at(0)[RoleComment];
 		char def[128];
@@ -649,6 +652,7 @@ t_class *repl::register_class(const Spec &spec_in) {
 
 	CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 420. 220.");
 
+	label_attrs(c, s_spec.color_attrs, s_spec.color_labels);
 	if (s_spec.init)
 		s_spec.init(c);
 	class_register(CLASS_BOX, c);

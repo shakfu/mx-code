@@ -57,164 +57,324 @@
 
 	<attributelist>
 		<attribute name="theme" get="1" set="1" type="symbol" size="1">
-			<digest>Color preset</digest>
-			<description>One of <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m>, <m>solarized</m> and <m>nocolor</m> (no syntax colors). Sets every color attribute.</description>
+			<digest>Color theme</digest>
+			<description>Sets every color attribute at once: <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m>, <m>solarized</m> or <m>nocolor</m> (no syntax colors). To change a single color, set its attribute after the theme.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Color Theme" />
+			</attributelist>
 		</attribute>
 		<attribute name="fontsize" get="1" set="1" type="float" size="1">
 			<digest>Font size</digest>
-			<description>Size of the text, 6 to 48. Default 12.</description>
+			<description>Size of the text, line numbers and title bar, in points. 6 to 48. Default 12.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Font Size" />
+			</attributelist>
 		</attribute>
 		<attribute name="tabwidth" get="1" set="1" type="int" size="1">
 			<digest>Spaces per indent</digest>
-			<description>1 to 16. Default 4.</description>
+			<description>The number of spaces that one level of indentation adds when you press Tab, and removes when you press Shift-Tab. 1 to 16. Default 4.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Behavior" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Spaces per Indent" />
+			</attributelist>
 		</attribute>
 		<attribute name="linenumbers" get="1" set="1" type="int" size="1">
 			<digest>Show line numbers</digest>
-			<description>Default 1.</description>
+			<description>Shows the number of each line at the left of the text. Default 1.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Show Line Numbers" />
+			</attributelist>
 		</attribute>
 		<attribute name="titlebar" get="1" set="1" type="int" size="1">
 			<digest>Show the title bar</digest>
-			<description>Default 1.</description>
+			<description>Shows a bar above the text with the name of the file. Default 1.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Show Title Bar" />
+			</attributelist>
 		</attribute>
 		<attribute name="border" get="1" set="1" type="int" size="1">
-			<digest>Draw the border</digest>
-			<description>Default 1.</description>
+			<digest>Show the border</digest>
+			<description>Draws a line around the box. It is thicker, and in <at>caretcolor</at>, while the editor has keyboard focus. Default 1.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Show Border" />
+			</attributelist>
 		</attribute>
 		<attribute name="matchbrackets" get="1" set="1" type="int" size="1">
-			<digest>Highlight the matching bracket</digest>
-			<description>Default 1.</description>
+			<digest>Highlight matching brackets</digest>
+			<description>When the caret is next to a bracket, marks that bracket and its partner with <at>matchcolor</at>. Default 1.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Highlight Matching Brackets" />
+			</attributelist>
 		</attribute>
 		<attribute name="wrap" get="1" set="1" type="int" size="1">
-			<digest>Wrap long lines of the text</digest>
-			<description>Default 1.</description>
+			<digest>Wrap long lines</digest>
+			<description>1 (default): a line wider than the box continues on the next row. 0: it runs past the edge, and the text scrolls sideways.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Wrap Long Lines" />
+			</attributelist>
 		</attribute>
 		<attribute name="blink" get="1" set="1" type="int" size="1">
-			<digest>Flash what was sent</digest>
-			<description>Default 1.</description>
+			<digest>Flash the evaluated text</digest>
+			<description>Briefly highlights the text that was sent from the outlet, in <at>blinkcolor</at>. The highlight fades out over <at>blinkduration</at>. Default 1.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Flash Evaluated Text" />
+			</attributelist>
 		</attribute>
 		<attribute name="blinkduration" get="1" set="1" type="int" size="1">
-			<digest>Length of the flash, in ms</digest>
-			<description>50 to 5000. Default 500.</description>
+			<digest>Duration of the flash</digest>
+			<description>How long the flash of <at>blink</at> takes to fade, in milliseconds. 50 to 5000. Default 500.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Flash Duration (ms)" />
+			</attributelist>
 		</attribute>
 		<attribute name="completion" get="1" set="1" type="int" size="1">
 			<digest>Complete words with Tab</digest>
-			<description>Default 1.</description>
+			<description>1 (default): Tab after a word lists words from the text that complete it. 0: Tab only indents.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Behavior" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Complete Words with Tab" />
+			</attributelist>
 		</attribute>
 		<attribute name="autoclose" get="1" set="1" type="int" size="1">
 			<digest>Close brackets and quotes as they are typed</digest>
-			<description>Default 1.</description>
+			<description>1 (default): typing an opening bracket or a quote adds the closing one, and typing it over a selection encloses the selection. 0: only the typed character is inserted.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Behavior" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Close Brackets and Quotes" />
+			</attributelist>
 		</attribute>
 		<attribute name="readonly" get="1" set="1" type="int" size="1">
-			<digest>Turn editing off</digest>
-			<description>Default 0.</description>
+			<digest>Prevent editing</digest>
+			<description>1: typing, pasting and dropping files do not change the text. It can still be selected, copied and evaluated. 0 (default): the text can be edited.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Behavior" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Read-Only" />
+			</attributelist>
 		</attribute>
 		<attribute name="scrollspeed" get="1" set="1" type="float" size="1">
 			<digest>Scroll speed</digest>
-			<description>0.05 to 50. Default 3.</description>
+			<description>Multiplies the distance the text moves for each step of the mouse wheel or trackpad. 0.05 to 50. Default 3.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Behavior" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Scroll Speed" />
+			</attributelist>
 		</attribute>
 		<attribute name="file" get="1" set="1" type="symbol" size="1">
-			<digest>File of the text</digest>
-			<description>An absolute path, or a name in the Max search path. When it is found, it replaces the text saved in the patcher.</description>
+			<digest>File that holds the text</digest>
+			<description>The file the box reads and saves: an absolute path, or a name in the Max search path. When <at>autoload</at> is 1 and the file is found, it replaces the text saved in the patcher.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="File" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="File" />
+			</attributelist>
 		</attribute>
 		<attribute name="autoload" get="1" set="1" type="int" size="1">
-			<digest>Read the file when the patcher opens</digest>
-			<description>Default 1.</description>
+			<digest>Load the file automatically</digest>
+			<description>1 (default): the box reads <at>file</at> when the patcher opens and when <at>file</at> changes. 0: it keeps the text saved in the patcher.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="File" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Load File Automatically" />
+			</attributelist>
 		</attribute>
 		<attribute name="autowrite" get="1" set="1" type="int" size="1">
-			<digest>Write the file after each edit</digest>
-			<description>Default 0.</description>
+			<digest>Write the file after edits</digest>
+			<description>1: writes the text to <at>file</at> 0.4 seconds after the last edit, over the previous contents. No effect if <at>file</at> is empty. 0 (default): the file is written only when you save it.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="File" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Write File After Edits" />
+			</attributelist>
 		</attribute>
 		<attribute name="bgcolor" get="1" set="1" type="float" size="4">
 			<digest>Background color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<description>Fills the box behind the text. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Background Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="textcolor" get="1" set="1" type="float" size="4">
 			<digest>Text color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<description>Color of ordinary text. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Text Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="selcolor" get="1" set="1" type="float" size="4">
 			<digest>Selection color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<description>Highlight behind selected text. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Selection Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="caretcolor" get="1" set="1" type="float" size="4">
 			<digest>Caret color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<description>Color of the caret, and of the border while the editor has keyboard focus. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Caret Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="curlinecolor" get="1" set="1" type="float" size="4">
-			<digest>Line of the caret color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Current line color</digest>
+			<description>Highlight behind the line that holds the caret. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Current Line Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="keywordcolor" get="1" set="1" type="float" size="4">
-			<digest>Keywords color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Keyword color</digest>
+			<description>Color of language keywords. This editor has no syntax highlighting, so it has no effect here. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Keyword Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="builtincolor" get="1" set="1" type="float" size="4">
-			<digest>Builtins color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Builtin color</digest>
+			<description>Color of built-in names. This editor has no syntax highlighting, so it has no effect here. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Builtin Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="functioncolor" get="1" set="1" type="float" size="4">
-			<digest>Function names color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Function color</digest>
+			<description>Color of function names. This editor has no syntax highlighting, so it has no effect here. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Function Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="typecolor" get="1" set="1" type="float" size="4">
-			<digest>Types color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Type color</digest>
+			<description>Color of type names. This editor has no syntax highlighting, so it has no effect here. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Type Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="metacolor" get="1" set="1" type="float" size="4">
-			<digest>Directives and constants color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Directive and constant color</digest>
+			<description>Color of directives and constants. This editor has no syntax highlighting, so it has no effect here. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Directive and Constant Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="stringcolor" get="1" set="1" type="float" size="4">
-			<digest>Strings color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>String color</digest>
+			<description>Color of strings. This editor has no syntax highlighting, so it has no effect here. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="String Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="escapecolor" get="1" set="1" type="float" size="4">
-			<digest>String escapes color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>String escape color</digest>
+			<description>Color of escape sequences in strings. This editor has no syntax highlighting, so it has no effect here. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="String Escape Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="numbercolor" get="1" set="1" type="float" size="4">
-			<digest>Numbers color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Number color</digest>
+			<description>Color of numbers. This editor has no syntax highlighting, so it has no effect here. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Number Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="specialcolor" get="1" set="1" type="float" size="4">
-			<digest>Special names color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Special name color</digest>
+			<description>Color of names with a special meaning. This editor has no syntax highlighting, so it has no effect here. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Special Name Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="commentcolor" get="1" set="1" type="float" size="4">
-			<digest>Comments color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Comment color</digest>
+			<description>Color of comments. This editor has no syntax highlighting, so it has no effect here. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Comment Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="bracketcolor" get="1" set="1" type="float" size="4">
-			<digest>Brackets color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Bracket color</digest>
+			<description>Color of brackets. This editor has no syntax highlighting, so it has no effect here. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Bracket Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="operatorcolor" get="1" set="1" type="float" size="4">
-			<digest>Operators color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Operator color</digest>
+			<description>Color of operators. This editor has no syntax highlighting, so it has no effect here. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Operator Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="matchcolor" get="1" set="1" type="float" size="4">
-			<digest>Matching brackets color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Matching bracket color</digest>
+			<description>Highlight behind the bracket at the caret and its partner. See <at>matchbrackets</at>. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Matching Bracket Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="blinkcolor" get="1" set="1" type="float" size="4">
 			<digest>Evaluation flash color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<description>Color of the flash over evaluated text. See <at>blink</at>. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Evaluation Flash Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="barcolor" get="1" set="1" type="float" size="4">
-			<digest>Completion popup and status bar color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Completion popup color</digest>
+			<description>Background of the completion popup. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Completion Popup Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="barhighlight" get="1" set="1" type="float" size="4">
 			<digest>Status bar highlight color</digest>
-			<description>No effect here: only language editors have a status bar. RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<description>No effect here: only language editors have a status bar. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Status Bar Highlight Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="errorcolor" get="1" set="1" type="float" size="4">
-			<digest>Errors color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Error color</digest>
+			<description>Color of errors in the text. No effect here: only language editors check the text. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Error Color" />
+			</attributelist>
 		</attribute>
 		<attribute name="warningcolor" get="1" set="1" type="float" size="4">
-			<digest>Warnings color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<digest>Warning color</digest>
+			<description>Color of warnings in the text. No effect here: only language editors check the text. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Warning Color" />
+			</attributelist>
 		</attribute>
 	</attributelist>
 
