@@ -45,3 +45,16 @@ def test_attributes(name):
         assert (meta["category"], meta["label"]) == want[attr.get("name")], attr.get("name")
         text = "".join(attr.find("description").itertext())
         assert not re.match(r"(Default|RGBA|[\d.]+ to)\b", text), f"{attr.get('name')}: says only its range or default"
+
+
+@pytest.mark.parametrize("name", ["mx.code", "mx.markdown"])
+def test_order(name):
+    """Max lists the attributes in file order: by category, the ones without effect last."""
+    source = (ROOT / f"source/projects/{name}/{name}.cpp").read_text()
+    unused = re.findall(r'"(\w+)"', re.search(r"for \(const char \*unused\s*:(.*?)\}\)", source, re.S)[1])
+    page = ET.parse(ROOT / f"docs/refpages/mx-code/{name}.maxref.xml")
+    keys = []
+    for attr in page.findall("./attributelist/attribute"):
+        category = attr.find("./attributelist/attribute[@name='category']").get("value")
+        keys.append((attr.get("name") in unused, ["Appearance", "Behavior", "File", "Color"].index(category)))
+    assert keys == sorted(keys)

@@ -8,7 +8,7 @@
 
 ### Changed
 
-- The inspector groups the attributes of every editor and REPL under Appearance, Behavior, Color and File, with readable labels. An adapter can name its colors with `Spec::color_labels`. The reference pages of `mx.code` and `mx.markdown` say what each attribute does, and which ones have no effect; the inspector hides those.
+- The inspector groups the attributes of every editor and REPL under Appearance, Behavior, Color and File, with readable labels. An adapter can name its colors with `Spec::color_labels`. The reference pages of `mx.code` and `mx.markdown` list the attributes by category and say what each one does, and which ones have no effect; the inspector hides those.
 
 ### Fixed
 

@@ -97,36 +97,12 @@
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Fit Images to Page Width" />
 			</attributelist>
 		</attribute>
-		<attribute name="editlocked" get="1" set="1" type="int" size="1">
-			<digest>Edit the page in a locked patcher</digest>
-			<description>0 (default): the page is edited only in an unlocked patcher, like <o>comment</o>. 1: in a locked patcher, double-click opens the source in the themed editor. No effect on the split view.</description>
-			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Behavior" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Edit When Locked" />
-			</attributelist>
-		</attribute>
-		<attribute name="theme" get="1" set="1" type="symbol" size="1">
-			<digest>Color theme</digest>
-			<description>Sets every color attribute at once: <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m>, <m>solarized</m> or <m>nocolor</m> (no syntax colors). To change a single color, set its attribute after the theme.</description>
-			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Color Theme" />
-			</attributelist>
-		</attribute>
 		<attribute name="fontsize" get="1" set="1" type="float" size="1">
 			<digest>Font size</digest>
 			<description>Size of the body text of the page, and of the source, in points. Headings scale with it. 6 to 48. Default 12.</description>
 			<attributelist>
 				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Font Size" />
-			</attributelist>
-		</attribute>
-		<attribute name="tabwidth" get="1" set="1" type="int" size="1">
-			<digest>Spaces per indent</digest>
-			<description>The number of spaces that one level of indentation adds when you press Tab, and removes when you press Shift-Tab. 1 to 16. Default 4.</description>
-			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Behavior" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Spaces per Indent" />
 			</attributelist>
 		</attribute>
 		<attribute name="linenumbers" get="1" set="1" type="int" size="1">
@@ -169,20 +145,20 @@
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Wrap Long Lines" />
 			</attributelist>
 		</attribute>
-		<attribute name="blink" get="1" set="1" type="int" size="1">
-			<digest>Flash the evaluated text</digest>
-			<description>No effect here: this box evaluates nothing. Default 1.</description>
+		<attribute name="editlocked" get="1" set="1" type="int" size="1">
+			<digest>Edit the page in a locked patcher</digest>
+			<description>0 (default): the page is edited only in an unlocked patcher, like <o>comment</o>. 1: in a locked patcher, double-click opens the source in the themed editor. No effect on the split view.</description>
 			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Flash Evaluated Text" />
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Behavior" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Edit When Locked" />
 			</attributelist>
 		</attribute>
-		<attribute name="blinkduration" get="1" set="1" type="int" size="1">
-			<digest>Duration of the flash</digest>
-			<description>No effect here: this box evaluates nothing. In milliseconds, 50 to 5000. Default 500.</description>
+		<attribute name="tabwidth" get="1" set="1" type="int" size="1">
+			<digest>Spaces per indent</digest>
+			<description>The number of spaces that one level of indentation adds when you press Tab, and removes when you press Shift-Tab. 1 to 16. Default 4.</description>
 			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Flash Duration (ms)" />
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Behavior" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Spaces per Indent" />
 			</attributelist>
 		</attribute>
 		<attribute name="completion" get="1" set="1" type="int" size="1">
@@ -241,6 +217,14 @@
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Write File After Edits" />
 			</attributelist>
 		</attribute>
+		<attribute name="theme" get="1" set="1" type="symbol" size="1">
+			<digest>Color theme</digest>
+			<description>Sets every color attribute at once: <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m>, <m>solarized</m> or <m>nocolor</m> (no syntax colors). To change a single color, set its attribute after the theme.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Color Theme" />
+			</attributelist>
+		</attribute>
 		<attribute name="bgcolor" get="1" set="1" type="float" size="4">
 			<digest>Background color</digest>
 			<description>Fills the themed editor, and the page when <at>bgfill</at> is 1. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
@@ -295,14 +279,6 @@
 			<attributelist>
 				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Emphasis Color" />
-			</attributelist>
-		</attribute>
-		<attribute name="functioncolor" get="1" set="1" type="float" size="4">
-			<digest>Function color</digest>
-			<description>No effect here: Markdown highlighting does not use it. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
-			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Function Color" />
 			</attributelist>
 		</attribute>
 		<attribute name="typecolor" get="1" set="1" type="float" size="4">
@@ -361,14 +337,6 @@
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Quote, Rule and Struck Text Color" />
 			</attributelist>
 		</attribute>
-		<attribute name="bracketcolor" get="1" set="1" type="float" size="4">
-			<digest>Bracket color</digest>
-			<description>No effect here: Markdown highlighting does not use it. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
-			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Bracket Color" />
-			</attributelist>
-		</attribute>
 		<attribute name="operatorcolor" get="1" set="1" type="float" size="4">
 			<digest>List marker and table line color</digest>
 			<description>Color of list markers and table lines in the source. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
@@ -385,20 +353,52 @@
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Matching Bracket and Page Link Color" />
 			</attributelist>
 		</attribute>
-		<attribute name="blinkcolor" get="1" set="1" type="float" size="4">
-			<digest>Evaluation flash color</digest>
-			<description>No effect here: this box evaluates nothing. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
-			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Evaluation Flash Color" />
-			</attributelist>
-		</attribute>
 		<attribute name="barcolor" get="1" set="1" type="float" size="4">
 			<digest>Completion popup color</digest>
 			<description>Background of the completion popup. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
 			<attributelist>
 				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Completion Popup Color" />
+			</attributelist>
+		</attribute>
+		<attribute name="blink" get="1" set="1" type="int" size="1">
+			<digest>Flash the evaluated text</digest>
+			<description>No effect here: this box evaluates nothing. Default 1.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Flash Evaluated Text" />
+			</attributelist>
+		</attribute>
+		<attribute name="blinkduration" get="1" set="1" type="int" size="1">
+			<digest>Duration of the flash</digest>
+			<description>No effect here: this box evaluates nothing. In milliseconds, 50 to 5000. Default 500.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Flash Duration (ms)" />
+			</attributelist>
+		</attribute>
+		<attribute name="functioncolor" get="1" set="1" type="float" size="4">
+			<digest>Function color</digest>
+			<description>No effect here: Markdown highlighting does not use it. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Function Color" />
+			</attributelist>
+		</attribute>
+		<attribute name="bracketcolor" get="1" set="1" type="float" size="4">
+			<digest>Bracket color</digest>
+			<description>No effect here: Markdown highlighting does not use it. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Bracket Color" />
+			</attributelist>
+		</attribute>
+		<attribute name="blinkcolor" get="1" set="1" type="float" size="4">
+			<digest>Evaluation flash color</digest>
+			<description>No effect here: this box evaluates nothing. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Evaluation Flash Color" />
 			</attributelist>
 		</attribute>
 		<attribute name="barhighlight" get="1" set="1" type="float" size="4">

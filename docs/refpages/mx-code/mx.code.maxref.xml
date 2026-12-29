@@ -56,28 +56,12 @@
 	</methodlist>
 
 	<attributelist>
-		<attribute name="theme" get="1" set="1" type="symbol" size="1">
-			<digest>Color theme</digest>
-			<description>Sets every color attribute at once: <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m>, <m>solarized</m> or <m>nocolor</m> (no syntax colors). To change a single color, set its attribute after the theme.</description>
-			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Color Theme" />
-			</attributelist>
-		</attribute>
 		<attribute name="fontsize" get="1" set="1" type="float" size="1">
 			<digest>Font size</digest>
 			<description>Size of the text, line numbers and title bar, in points. 6 to 48. Default 12.</description>
 			<attributelist>
 				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Appearance" />
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Font Size" />
-			</attributelist>
-		</attribute>
-		<attribute name="tabwidth" get="1" set="1" type="int" size="1">
-			<digest>Spaces per indent</digest>
-			<description>The number of spaces that one level of indentation adds when you press Tab, and removes when you press Shift-Tab. 1 to 16. Default 4.</description>
-			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Behavior" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Spaces per Indent" />
 			</attributelist>
 		</attribute>
 		<attribute name="linenumbers" get="1" set="1" type="int" size="1">
@@ -136,6 +120,14 @@
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Flash Duration (ms)" />
 			</attributelist>
 		</attribute>
+		<attribute name="tabwidth" get="1" set="1" type="int" size="1">
+			<digest>Spaces per indent</digest>
+			<description>The number of spaces that one level of indentation adds when you press Tab, and removes when you press Shift-Tab. 1 to 16. Default 4.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Behavior" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Spaces per Indent" />
+			</attributelist>
+		</attribute>
 		<attribute name="completion" get="1" set="1" type="int" size="1">
 			<digest>Complete words with Tab</digest>
 			<description>1 (default): Tab after a word lists words from the text that complete it. 0: Tab only indents.</description>
@@ -192,6 +184,14 @@
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Write File After Edits" />
 			</attributelist>
 		</attribute>
+		<attribute name="theme" get="1" set="1" type="symbol" size="1">
+			<digest>Color theme</digest>
+			<description>Sets every color attribute at once: <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m>, <m>solarized</m> or <m>nocolor</m> (no syntax colors). To change a single color, set its attribute after the theme.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Color Theme" />
+			</attributelist>
+		</attribute>
 		<attribute name="bgcolor" get="1" set="1" type="float" size="4">
 			<digest>Background color</digest>
 			<description>Fills the box behind the text. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
@@ -230,6 +230,30 @@
 			<attributelist>
 				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Current Line Color" />
+			</attributelist>
+		</attribute>
+		<attribute name="matchcolor" get="1" set="1" type="float" size="4">
+			<digest>Matching bracket color</digest>
+			<description>Highlight behind the bracket at the caret and its partner. See <at>matchbrackets</at>. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Matching Bracket Color" />
+			</attributelist>
+		</attribute>
+		<attribute name="blinkcolor" get="1" set="1" type="float" size="4">
+			<digest>Evaluation flash color</digest>
+			<description>Color of the flash over evaluated text. See <at>blink</at>. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Evaluation Flash Color" />
+			</attributelist>
+		</attribute>
+		<attribute name="barcolor" get="1" set="1" type="float" size="4">
+			<digest>Completion popup color</digest>
+			<description>Background of the completion popup. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
+			<attributelist>
+				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
+				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Completion Popup Color" />
 			</attributelist>
 		</attribute>
 		<attribute name="keywordcolor" get="1" set="1" type="float" size="4">
@@ -326,30 +350,6 @@
 			<attributelist>
 				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
 				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Operator Color" />
-			</attributelist>
-		</attribute>
-		<attribute name="matchcolor" get="1" set="1" type="float" size="4">
-			<digest>Matching bracket color</digest>
-			<description>Highlight behind the bracket at the caret and its partner. See <at>matchbrackets</at>. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
-			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Matching Bracket Color" />
-			</attributelist>
-		</attribute>
-		<attribute name="blinkcolor" get="1" set="1" type="float" size="4">
-			<digest>Evaluation flash color</digest>
-			<description>Color of the flash over evaluated text. See <at>blink</at>. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
-			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Evaluation Flash Color" />
-			</attributelist>
-		</attribute>
-		<attribute name="barcolor" get="1" set="1" type="float" size="4">
-			<digest>Completion popup color</digest>
-			<description>Background of the completion popup. RGBA, each 0 to 1. The default comes from <at>theme</at>.</description>
-			<attributelist>
-				<attribute name="category" get="1" set="1" type="symbol" size="1" value="Color" />
-				<attribute name="label" get="1" set="1" type="symbol" size="1" value="Completion Popup Color" />
 			</attributelist>
 		</attribute>
 		<attribute name="barhighlight" get="1" set="1" type="float" size="4">
