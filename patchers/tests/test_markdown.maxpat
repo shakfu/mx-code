@@ -72,7 +72,7 @@
                     "maxclass": "mx.markdown",
                     "mx.markdown_caret": 610,
                     "mx.markdown_scroll": 25.0,
-                    "mx.markdown_text": "# mx.markdown\n\nA comment with **bold**, *italic*, `code` and [links](https://docs.cycling74.com). Double-click to edit, Esc to finish.\n\n## Header 2\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. \n\n### Header 3\n\nDuis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+                    "mx.markdown_text": "# mx.markdown\n\nA comment with **bold**, *italic*, `code` and [links](https://docs.cycling74.com). Unlock the patcher and double-click to edit, Esc to finish.\n\n## Header 2\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. \n\n### Header 3\n\nDuis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
                     "numinlets": 1,
                     "numoutlets": 1,
                     "outlettype": [ "" ],

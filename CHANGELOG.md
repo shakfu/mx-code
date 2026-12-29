@@ -2,9 +2,19 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
 ### Added
 
 - `mx.markdown`: `@fitimages 1` scales an image wider than the page down to its width. The default, 0, cuts it off.
+
+- `@theme nocolor`: grey, with no syntax colors, in every editor and REPL. Errors and warnings keep their colors.
+
+- `mx.markdown`: syntax highlighting in the themed editor (`@view split` and `@editlocked 1`). It is a line scanner over a tree-sitter grammar, because Markdown needs two grammars and `TsSyntax` runs one. Emphasis that spans lines, underlined headings and indented code are not colored. `patchers/tests/test_markdown_syntax.maxpat` shows each case.
+
+### Changed
+
+- `mx.markdown`: by default the page can be edited only in an unlocked patcher, like `comment`. `@editlocked 1` restores the double-click that opens the themed editor in a locked patcher. The editor in `@view split` still works in a locked patcher. An empty box shows its hint only where a double-click edits.
 
 ## [0.1.0] - 2026-12-27
 

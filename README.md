@@ -68,11 +68,11 @@ Most adapters are developed in [mx-code-adapters](https://github.com/shakfu/mx-c
 
 ## mx.markdown
 
-A comment that holds GitHub Markdown. Double-click to edit the source; Esc or a click elsewhere shows the page. In an unlocked patcher the source opens in Max's own text field, like `comment`: plain text, no theme, and the box returns to its size afterwards. `@view rendered` and `@readonly 1` turn editing off.
+A comment that holds GitHub Markdown. Like `comment`, it is by default edited only in an unlocked patcher, in patching or presentation mode. Double-click to edit the source; Esc or a click elsewhere shows the page. The source opens in Max's own text field: plain text, no theme, and the box returns to its size afterwards. `@view rendered` and `@readonly 1` turn editing off.
 
 <img src="media/mx-markdown.png" width="800" alt="Two Markdown comments in a patcher: headings and text with a border, and quotes in American Typewriter">
 
-`@view split` shows the source beside the live page:
+`@view split` shows the source beside the live page. This source is a themed editor, and it can be edited in a locked patcher. The themed editor colors headings, emphasis, code, links, lists, quotes and tables:
 
 <img src="media/mx-markdown-split.png" width="800" alt="Split view: Markdown source on the left, the rendered page on the right">
 
@@ -85,10 +85,11 @@ A comment that holds GitHub Markdown. Double-click to edit the source; Esc or a 
 | `@view` | `auto`: page, or source while editing. `split`: source left, live page right. `rendered`: page only |
 | `@bgfill` | 1: theme background, hides patch cords behind the box. 0 (default): transparent, text colored to suit the patcher background |
 | `@fitimages` | 1: scale an image wider than the page down to its width. 0 (default): cut it off |
+| `@editlocked` | 1: in a locked patcher, double-click edits the source in the themed editor. 0 (default): no editing there |
 | `@border` | 1: always draw the border. 0 (default): only while editing in place |
 | `@fontname`, `@fontsize`, `@theme`, `@file` | page font, size, colors, source file |
 | `set <markdown>`, `code <markdown>` | replace the source; `code` accepts the output of `mx.code` |
-| `html` (or Cmd-Return in the source) | send `html <page>`, a complete HTML page |
+| `html` (or Cmd-Return in the themed editor) | send `html <page>`, a complete HTML page |
 | `fit` | make the box as tall as the page |
 
 A click on a link sends `link <url>`, and opens `http`, `https` and `mailto` links in the browser. Images load from disk only, relative to `@file` or in Max's search path. Raw HTML is shown as text.

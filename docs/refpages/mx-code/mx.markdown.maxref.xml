@@ -30,12 +30,12 @@
 		<method name="(mouse)">
 			<arglist />
 			<digest>Edit, or follow a link</digest>
-			<description>Double-click the page to edit its source; a click elsewhere shows the page again. A click on a link sends <m>link</m> and the URL, and opens <m>http</m>, <m>https</m> and <m>mailto</m> links in the browser. In an unlocked patcher, double-click edits the source in the text field of Max.</description>
+			<description>In an unlocked patcher, double-click the page to edit its source in the text field of Max; a click elsewhere shows the page again. With <at>editlocked</at> 1, this also works in a locked patcher, in the themed editor. In a locked patcher, a click on a link sends <m>link</m> and the URL, and opens <m>http</m>, <m>https</m> and <m>mailto</m> links in the browser.</description>
 		</method>
 		<method name="(keyboard)">
 			<arglist />
 			<digest>Edit the source</digest>
-			<description>Esc: show the page. Cmd+Return (Ctrl+Return on Windows): send <m>html</m> and the page.</description>
+			<description>Esc: show the page. In the split view, or with <at>editlocked</at> 1 in a locked patcher, Cmd+Return (Ctrl+Return on Windows): send <m>html</m> and the page.</description>
 		</method>
 		<method name="set">
 			<arglist><arg name="markdown" type="list" optional="0" /></arglist>
@@ -67,7 +67,7 @@
 	<attributelist>
 		<attribute name="view" get="1" set="1" type="symbol" size="1">
 			<digest>What the box shows</digest>
-			<description><m>auto</m> (default): the page, or the source while editing. <m>split</m>: the source on the left, the live page on the right. <m>rendered</m>: the page only.</description>
+			<description><m>auto</m> (default): the page, or the source while editing. <m>split</m>: the source on the left, the live page on the right; the source can be edited in a locked patcher. <m>rendered</m>: the page only.</description>
 		</attribute>
 		<attribute name="fontname" get="1" set="1" type="symbol" size="1">
 			<digest>Font of the page</digest>
@@ -81,9 +81,13 @@
 			<digest>Fit images to the page width</digest>
 			<description>0 (default): an image wider than the page is cut off at its right edge. 1: it is scaled down to the width of the page. A smaller image keeps its size.</description>
 		</attribute>
+		<attribute name="editlocked" get="1" set="1" type="int" size="1">
+			<digest>Edit the page in a locked patcher</digest>
+			<description>0 (default): the page is edited only in an unlocked patcher, like <o>comment</o>. 1: in a locked patcher, double-click opens the source in the themed editor. No effect on the split view.</description>
+		</attribute>
 		<attribute name="theme" get="1" set="1" type="symbol" size="1">
 			<digest>Color preset</digest>
-			<description>One of <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m> and <m>solarized</m>. Sets every color attribute.</description>
+			<description>One of <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m>, <m>solarized</m> and <m>nocolor</m> (no syntax colors). Sets every color attribute.</description>
 		</attribute>
 		<attribute name="fontsize" get="1" set="1" type="float" size="1">
 			<digest>Font size</digest>
@@ -170,43 +174,43 @@
 			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="keywordcolor" get="1" set="1" type="float" size="4">
-			<digest>Keywords color</digest>
+			<digest>Headings color</digest>
 			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="builtincolor" get="1" set="1" type="float" size="4">
-			<digest>Builtins color</digest>
+			<digest>Emphasis color</digest>
 			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="functioncolor" get="1" set="1" type="float" size="4">
 			<digest>Function names color</digest>
-			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+			<description>No effect here. RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="typecolor" get="1" set="1" type="float" size="4">
-			<digest>Types color</digest>
+			<digest>Link text color</digest>
 			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="metacolor" get="1" set="1" type="float" size="4">
-			<digest>Directives and constants color</digest>
+			<digest>URLs, code fences and admonitions color</digest>
 			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="stringcolor" get="1" set="1" type="float" size="4">
-			<digest>Strings color</digest>
+			<digest>Code color</digest>
 			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="escapecolor" get="1" set="1" type="float" size="4">
-			<digest>String escapes color</digest>
+			<digest>Backslash escapes color</digest>
 			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="numbercolor" get="1" set="1" type="float" size="4">
-			<digest>Numbers color</digest>
+			<digest>Task boxes color</digest>
 			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="specialcolor" get="1" set="1" type="float" size="4">
-			<digest>Special names color</digest>
+			<digest>Strong emphasis color</digest>
 			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="commentcolor" get="1" set="1" type="float" size="4">
-			<digest>Comments color</digest>
+			<digest>Quote markers, rules and struck text color</digest>
 			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="bracketcolor" get="1" set="1" type="float" size="4">
@@ -214,7 +218,7 @@
 			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="operatorcolor" get="1" set="1" type="float" size="4">
-			<digest>Operators color</digest>
+			<digest>List markers and table lines color</digest>
 			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
 		</attribute>
 		<attribute name="matchcolor" get="1" set="1" type="float" size="4">

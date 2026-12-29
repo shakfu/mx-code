@@ -58,7 +58,7 @@
 	<attributelist>
 		<attribute name="theme" get="1" set="1" type="symbol" size="1">
 			<digest>Color preset</digest>
-			<description>One of <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m> and <m>solarized</m>. Sets every color attribute.</description>
+			<description>One of <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m>, <m>solarized</m> and <m>nocolor</m> (no syntax colors). Sets every color attribute.</description>
 		</attribute>
 		<attribute name="fontsize" get="1" set="1" type="float" size="1">
 			<digest>Font size</digest>

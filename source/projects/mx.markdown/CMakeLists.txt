@@ -7,7 +7,7 @@ set(LITEHTML_DIR ${MXCODE_SOURCE_DIR}/thirdparty/litehtml)
 file(GLOB TESTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*_test.cpp)
 mxcode_add_external(
     SOURCES mx.markdown.cpp
-    CORE_SOURCES markdown.cpp html_view.cpp
+    CORE_SOURCES markdown.cpp markdown_syntax.cpp html_view.cpp
     TESTS ${TESTS})
 
 add_library(mxcode_md4c STATIC ${MD4C_DIR}/md4c.c ${MD4C_DIR}/md4c-html.c ${MD4C_DIR}/entity.c)
