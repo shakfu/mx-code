@@ -19,3 +19,12 @@ I saw a strong need for a general editor library for language implementations in
 - the handling of files dropped from the Finder
 
 Thanks to @gus74vv for `sc_code` and for the inspiration!
+
+## SheenBidi
+
+`mx.markdown` uses [SheenBidi](https://github.com/Tehreer/SheenBidi) to order right-to-left text, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Its notice:
+
+> SheenBidi
+> Copyright (C) 2014-2026 Muhammad Tayyab Akram
+>
+> This product includes software developed by Muhammad Tayyab Akram.

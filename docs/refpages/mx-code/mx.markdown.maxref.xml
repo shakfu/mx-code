@@ -73,6 +73,10 @@
 			<digest>Font of the page</digest>
 			<description>Default Arial.</description>
 		</attribute>
+		<attribute name="direction" get="1" set="1" type="symbol" size="1">
+			<digest>Text direction of the page</digest>
+			<description><m>auto</m> (default): each block follows its first letter. <m>ltr</m>, <m>rtl</m>: the whole page. Code, and the source while it is edited, always run left to right.</description>
+		</attribute>
 		<attribute name="bgfill" get="1" set="1" type="int" size="1">
 			<digest>Fill the background of the page</digest>
 			<description>0 (default): transparent, with a text color that suits the patcher background. 1: the background of the theme, which hides patch cords behind the box.</description>

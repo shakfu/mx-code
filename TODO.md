@@ -5,7 +5,7 @@
 ## High
 
 - [ ] Merge `rtl-markdown` (right-to-left text, `@direction`). Works on macOS.
-  - [ ] First, test in Max on Windows with `patchers/test_markdown_rtl.maxpat`: do Arabic letters join? CI cannot check this.
+  - [ ] First, test in Max on Windows with `patchers/tests/test_markdown_rtl.maxpat`: do Arabic letters join? CI cannot check this.
 
 ## Medium
 
