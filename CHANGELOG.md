@@ -6,9 +6,17 @@
 
 - `mx.markdown`: right-to-left text, such as Arabic and Hebrew. With `@direction auto` (default) each block follows its first letter; `ltr` and `rtl` set the whole page. Lists, quotes and tables are mirrored. Code and the source editor stay left to right. Each word is drawn on its own, because Max drops a letter when it draws a whole right-to-left phrase. Tested on macOS only.
 
+- `mx.markdown`: `@autoclose` also handles `*`, `_`, `~` and the backtick in the themed editor, outside code blocks. Each encloses a selection. Without one, the closing marker appears with the first letter of the word, not with the marker, because until then a `*` may be a list item or a product. A single `~` does not pair, because it is common in paths. An adapter can add such pairs with `Language::type_pair`.
+
+### Changed
+
+- The inspector groups the attributes of every editor and REPL under Appearance, Behavior, Color and File, with readable labels. An adapter can name its colors with `Spec::color_labels`. The reference pages of `mx.code` and `mx.markdown` say what each attribute does, and which ones have no effect; the inspector hides those.
+
 ### Fixed
 
 - The Max package includes the licenses of the libraries built into the externals, in `licenses`.
+
+- Dead keys work in every editor and REPL on macOS: `~` then `n` types an n with a tilde, and a backtick or `~` can be typed on a French keyboard. Max calls the `key` method only for the second key, with its plain character, so the accent was lost. A passive key monitor now records the dead key.
 
 ## [0.2.0] - 2026-12-29
 

@@ -39,7 +39,7 @@ set_target_properties(mxcode_max PROPERTIES
 target_compile_options(mxcode_max PRIVATE
     "$<$<COMPILE_LANGUAGE:CXX>:${MXCODE_MAX_WARNINGS}>")
 if (APPLE)
-    target_link_libraries(mxcode_max PUBLIC "-framework AppKit" "-weak_framework UniformTypeIdentifiers"
+    target_link_libraries(mxcode_max PUBLIC "-framework AppKit" "-framework Carbon" "-weak_framework UniformTypeIdentifiers"
         # Resolved by Max at load; absent from max-linker-flags.txt before max-sdk-base caf4249 (2025-04).
         "-Wl,-U,_jpopupmenu_addseparator")
 elseif (WIN32)
@@ -75,5 +75,9 @@ if (MXCODE_BUILD_TESTS)
     add_executable(mxcode_tests tests/main.cpp ${MXCODE_TESTS})
     target_link_libraries(mxcode_tests PRIVATE mxcode_core mxcode_test_grammar)
     set_target_properties(mxcode_tests PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+    if (APPLE)
+        target_sources(mxcode_tests PRIVATE max/platform/deadkeys.mm)
+        target_link_libraries(mxcode_tests PRIVATE "-framework AppKit" "-framework Carbon")
+    endif ()
     add_test(NAME mxcode_tests COMMAND mxcode_tests)
 endif ()

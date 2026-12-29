@@ -54,6 +54,7 @@ class Editor {
 
 	/* Edits. Each returns true if the text changed. */
 	bool insert(const std::string &s);
+	bool replace(int start, int end, const std::string &s, int anchor, int caret); /* one undo step */
 	bool type_char(uint32_t codepoint, bool autoclose);
 	bool backspace(bool autoclose, bool word, int tabwidth);
 	bool delete_forward(bool word);

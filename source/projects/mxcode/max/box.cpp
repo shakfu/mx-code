@@ -8,6 +8,7 @@
 #include "jpatcher_syms.h"
 #include "mxcode/core/paths.h"
 #include "mxcode/max/platform/clipboard.h"
+#include "mxcode/max/platform/deadkeys.h"
 #include "mxcode/max/platform/filedialog.h"
 
 #include <algorithm>
@@ -845,6 +846,73 @@ static void mxcode_free(t_mxcode *x) {
 
 /* ---- class ---- */
 
+std::array<const char *, RoleCount> mxc::default_color_labels() {
+	return {"Background Color",
+			"Text Color",
+			"Selection Color",
+			"Caret Color",
+			"Current Line Color",
+			"Keyword Color",
+			"Builtin Color",
+			"Function Color",
+			"Type Color",
+			"Directive and Constant Color",
+			"String Color",
+			"String Escape Color",
+			"Number Color",
+			"Special Name Color",
+			"Comment Color",
+			"Bracket Color",
+			"Operator Color",
+			"Matching Bracket Color",
+			"Evaluation Flash Color",
+			"Popup and Status Bar Color",
+			"Status Bar Highlight Color",
+			"Error Color",
+			"Warning Color"};
+}
+
+static void label_attr(t_class *c, const char *name, const char *category, const char *label) {
+	if (!class_attr_get(c, gensym(name)))
+		return; /* not every box has every attribute */
+	CLASS_ATTR_LABEL(c, name, 0, label);
+	CLASS_ATTR_CATEGORY(c, name, 0, category);
+}
+
+void mxc::label_attrs(t_class *c, const std::array<const char *, RoleCount> &color_attrs,
+					  const std::array<const char *, RoleCount> &color_labels) {
+	static const struct {
+		const char *name, *category, *label;
+	} attrs[] = {
+		{"theme", "Color", "Color Theme"},
+		{"promptcolor", "Color", "Prompt Color"},
+		{"fontsize", "Appearance", "Font Size"},
+		{"linenumbers", "Appearance", "Show Line Numbers"},
+		{"titlebar", "Appearance", "Show Title Bar"},
+		{"statusbar", "Appearance", "Show Status Bar"},
+		{"border", "Appearance", "Show Border"},
+		{"wrap", "Appearance", "Wrap Long Lines"},
+		{"matchbrackets", "Appearance", "Highlight Matching Brackets"},
+		{"blink", "Appearance", "Flash Evaluated Text"},
+		{"blinkduration", "Appearance", "Flash Duration (ms)"},
+		{"tabwidth", "Behavior", "Spaces per Indent"},
+		{"completion", "Behavior", "Complete Words with Tab"},
+		{"autoclose", "Behavior", "Close Brackets and Quotes"},
+		{"readonly", "Behavior", "Read-Only"},
+		{"scrollspeed", "Behavior", "Scroll Speed"},
+		{"maxlines", "Behavior", "Maximum Transcript Lines"},
+		{"savehistory", "Behavior", "Save History with Patcher"},
+		{"file", "File", "File"},
+		{"autoload", "File", "Load File Automatically"},
+		{"autowrite", "File", "Write File After Edits"},
+		{"snippets", "File", "Snippets File"},
+	};
+	for (const auto &a : attrs)
+		label_attr(c, a.name, a.category, a.label);
+	for (size_t i = 0; i < RoleCount; ++i)
+		label_attr(c, color_attrs[i], "Color", color_labels[i]);
+}
+
 #define MXC_FLAG(name, member, def)                                                                                    \
 	CLASS_ATTR_LONG(c, name, 0, t_mxcode, member);                                                                     \
 	CLASS_ATTR_STYLE(c, name, 0, "onoff");                                                                             \
@@ -857,6 +925,7 @@ t_class *mxc::register_class(const Spec &spec) {
 	s_key_caret = gensym((n + "_caret").c_str());
 	s_key_scroll = gensym((n + "_scroll").c_str());
 	jpatcher_syms_init();
+	watch_dead_keys();
 	s_action_qelem = (t_qelem *)qelem_new(nullptr, (method)run_actions);
 
 	const long size = spec.size > 0 ? spec.size : (long)sizeof(t_mxcode);
@@ -946,6 +1015,7 @@ t_class *mxc::register_class(const Spec &spec) {
 	snprintf(rect, sizeof rect, "0. 0. %g %g", spec.width, spec.height);
 	CLASS_ATTR_DEFAULT(c, "patching_rect", 0, rect);
 
+	label_attrs(c, spec.color_attrs, spec.color_labels);
 	if (spec.init)
 		spec.init(c);
 	class_register(CLASS_BOX, c);

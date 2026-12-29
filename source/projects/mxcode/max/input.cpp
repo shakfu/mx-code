@@ -7,6 +7,7 @@
 #include "ext_systime.h"
 #include "mxcode/core/paths.h"
 #include "mxcode/max/platform/clipboard.h"
+#include "mxcode/max/platform/deadkeys.h"
 
 #include <algorithm>
 #include <cctype>
@@ -87,7 +88,8 @@ void type(t_mxcode *x, uint32_t cp, Popup *popup) {
 	State &st = *x->st;
 	Editor &ed = st.ed;
 	Syntax &syn = x->lang->syntax();
-	ed.type_char(cp, x->autoclose != 0);
+	if (!x->autoclose || !x->lang->type_pair(cp))
+		ed.type_char(cp, x->autoclose != 0);
 	if (syn.reindent_trigger(cp)) {
 		syn.update(ed.text(), ed.revision());
 		const int n = syn.reindent_at(ed.caret(), (int)x->tabwidth);
@@ -231,7 +233,8 @@ long mxc::key(t_mxcode *x, t_object *patcherview, long keycode, long modifiers, 
 		if (cmd)
 			return 0;
 		if (!ro) {
-			ed.backspace(x->autoclose != 0, alt, tw);
+			if (alt || !x->autoclose || !x->lang->backspace_pair())
+				ed.backspace(x->autoclose != 0, alt, tw);
 			pmode = Popup::Refilter;
 		}
 		break;
@@ -268,6 +271,12 @@ long mxc::key(t_mxcode *x, t_object *patcherview, long keycode, long modifiers, 
 				return 0;
 			}
 		} else {
+			const std::u32string composed = take_composed();
+			if (!composed.empty()) {
+				for (size_t i = 0; !ro && i < composed.size(); ++i)
+					type(x, composed[i], &pmode);
+				break;
+			}
 			const uint32_t cp = keycode == JKEY_SPACEBAR ? ' ' : (uint32_t)textcharacter;
 			if (cp < 32 || cp == 127 || (cp >= 0xD800 && cp <= 0xDFFF) || (cp >= 0xF700 && cp <= 0xF8FF) || cp > 0x10FFFF)
 				return 0; /* control, surrogate or AppKit function-key code */

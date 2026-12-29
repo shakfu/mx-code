@@ -5,6 +5,7 @@
 
 #include "ext_systime.h"
 #include "mxcode/max/platform/clipboard.h"
+#include "mxcode/max/platform/deadkeys.h"
 
 #include <algorithm>
 #include <cctype>
@@ -244,6 +245,12 @@ long repl::key(t_mxrepl *x, t_object *patcherview, long keycode, long modifiers,
 				return 0;
 			}
 		} else {
+			const std::u32string composed = take_composed();
+			if (!composed.empty()) {
+				for (const char32_t c : composed)
+					type(x, c, &pmode);
+				break;
+			}
 			const uint32_t cp = keycode == JKEY_SPACEBAR ? ' ' : (uint32_t)textcharacter;
 			if (cp < 32 || cp == 127 || (cp >= 0xD800 && cp <= 0xDFFF) || (cp >= 0xF700 && cp <= 0xF8FF) || cp > 0x10FFFF)
 				return 0; /* control, surrogate or AppKit function-key code */
