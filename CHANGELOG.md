@@ -6,6 +6,10 @@
 
 - `mx.markdown`: right-to-left text, such as Arabic and Hebrew. With `@direction auto` (default) each block follows its first letter; `ltr` and `rtl` set the whole page. Lists, quotes and tables are mirrored. Code and the source editor stay left to right. Each word is drawn on its own, because Max drops a letter when it draws a whole right-to-left phrase. Tested on macOS only.
 
+### Fixed
+
+- The Max package includes the licenses of the libraries built into the externals, in `licenses`.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added
