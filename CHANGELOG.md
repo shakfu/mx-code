@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The Max package includes the licenses of the libraries built into the externals, in `licenses`.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

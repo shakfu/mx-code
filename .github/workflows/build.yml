@@ -68,6 +68,9 @@ jobs:
           for t in dist/externals-*/externals.tar; do tar -xf "$t" -C pkg/mx-code; done
           cp -R help patchers README.md CHANGELOG.md CREDITS.md LICENSE pkg/mx-code/
           mkdir pkg/mx-code/docs && cp -R docs/refpages pkg/mx-code/docs/
+          mkdir pkg/mx-code/licenses # of the libraries built into the externals
+          (cd source/thirdparty && find . -name 'LICENSE*' -o -name NOTICE | tar -cf - -T -) | tar -xf - -C pkg/mx-code/licenses
+          test -f pkg/mx-code/licenses/tree-sitter/LICENSE
           version=$(sed -n 's/^project(mx-code VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
           test -n "$version"
           zip="mx-code-$version-$(git rev-parse --short HEAD).zip"
