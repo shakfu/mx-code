@@ -20,6 +20,7 @@ struct Text {
 struct Recorder : Canvas {
 	std::vector<Text> texts;
 	int fonts = 0, fills = 0, strokes = 0, images = 0, clips = 0;
+	double image_w = 0, image_h = 0; /* of the last image drawn */
 
 	void *make_font(const FontSpec &f, double *a, double *d) override {
 		++fonts;
@@ -42,7 +43,11 @@ struct Recorder : Canvas {
 	}
 	void fill(double, double, double, double, double, const mxc::Color &) override { ++fills; }
 	void stroke(double, double, double, double, double, double, const mxc::Color &) override { ++strokes; }
-	void image(const std::string &, double, double, double, double) override { ++images; }
+	void image(const std::string &, double, double, double w, double h) override {
+		++images;
+		image_w = w;
+		image_h = h;
+	}
 	void push_clip(double, double, double, double) override { ++clips; }
 	void pop_clip() override { --clips; }
 
@@ -57,8 +62,9 @@ struct Recorder : Canvas {
 struct Page {
 	Recorder cv;
 	HtmlView v{cv};
-	explicit Page(const std::string &md, double width = 300) {
+	explicit Page(const std::string &md, double width = 300, bool fit_images = false) {
 		Style s;
+		s.fit_images = fit_images;
 		s.link = {0, 0, 1, 1};
 		v.set(to_html(md), style_sheet(s));
 		v.layout(width);
@@ -134,6 +140,18 @@ TEST(lists_tables_images) {
 	CHECK(t.cv.find("a") && t.cv.find("d") && t.cv.find("a")->x < t.cv.find("d")->x);
 	CHECK_EQ(Page("![x](ok.png)").cv.images, 1);
 	CHECK_EQ(Page("![x](missing.png)").cv.images, 0);
+}
+
+TEST(images_wider_than_the_page) {
+	auto size = [](const char *md, double width, bool fit) {
+		Page p(md, width, fit);
+		return std::to_string((int)p.cv.image_w) + "x" + std::to_string((int)p.cv.image_h);
+	};
+	const char *img = "![x](ok.png)", *cell = "|a|\n|-|\n|![x](ok.png)|\n"; /* 40 x 20 */
+	CHECK_EQ(size(img, 30, false), std::string("40x20"));
+	CHECK_EQ(size(img, 30, true), std::string("30x15"));
+	CHECK_EQ(size(img, 300, true), std::string("40x20")); /* never enlarged */
+	CHECK_EQ(size(cell, 300, true), std::string("40x20"));
 }
 
 TEST(tables_follow_the_font_size) {

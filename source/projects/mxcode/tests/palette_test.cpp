@@ -30,12 +30,12 @@ TEST(palette_roles) {
 }
 
 TEST(palette_themes) {
-	const char *names[] = {"onedark", "catppuccin", "dracula", "nord", "gruvbox", "monokai", "solarized"};
-	CHECK_EQ(theme_count(), 7);
-	for (int i = 0; i < 7; ++i)
+	const char *names[] = {"onedark", "catppuccin", "dracula", "nord", "gruvbox", "monokai", "solarized", "nocolor"};
+	CHECK_EQ(theme_count(), 8);
+	for (int i = 0; i < 8; ++i)
 		CHECK_EQ(theme_at(i).name, string(names[i]));
 	CHECK_EQ(theme_at(-1).name, string("onedark")); /* clamped */
-	CHECK_EQ(theme_at(99).name, string("solarized"));
+	CHECK_EQ(theme_at(99).name, string("nocolor"));
 }
 
 TEST(palette_find) {
@@ -49,6 +49,7 @@ TEST(palette_find) {
 		{"catppuccin-mocha", "catppuccin"}, {"Dracula", "dracula"}, {"NORD", "nord"},
 		{"gruvbox", "gruvbox"},       {"gruvbox-dark", "gruvbox"},  {"monokai", "monokai"},
 		{"solarized", "solarized"},   {"Solarized Dark", "solarized"}, {"solarised", "solarized"},
+		{"nocolor", "nocolor"},       {"No Color", "nocolor"},      {"none", "nocolor"},
 		{"", ""},                     {"zenburn", ""},              {"dark", ""}, {"one dark pro", ""},
 	};
 	for (auto &c : cases) {
@@ -75,6 +76,13 @@ TEST(palette_colors) {
 	CHECK(same(theme_find("nord")->colors[RoleOperator], 0x81a1c1));
 }
 
+TEST(nocolor_gives_syntax_the_text_color) {
+	const Theme &t = *theme_find("nocolor");
+	for (int r = RoleKeyword; r <= RoleOperator; ++r)
+		CHECK(same(t[r], 0xd4d4d4));
+	CHECK(same(t[RoleText], 0xd4d4d4));
+}
+
 TEST(palette_error_warning) {
 	struct {
 		const char *name;
@@ -82,7 +90,7 @@ TEST(palette_error_warning) {
 	} cases[] = {
 		{"onedark", 0xe06c75, 0xe5c07b}, {"catppuccin", 0xf38ba8, 0xf9e2af}, {"dracula", 0xff5555, 0xf1fa8c},
 		{"nord", 0xbf616a, 0xebcb8b},    {"gruvbox", 0xfb4934, 0xfabd2f},    {"monokai", 0xf92672, 0xe6db74},
-		{"solarized", 0xdc322f, 0xb58900},
+		{"solarized", 0xdc322f, 0xb58900},   {"nocolor", 0xf44747, 0xcca700},
 	};
 	for (auto &c : cases) {
 		const Theme &t = *theme_find(c.name);

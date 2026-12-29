@@ -43,7 +43,7 @@
                     "maxclass": "mx.markdown",
                     "mx.markdown_caret": 0,
                     "mx.markdown_scroll": 0.0,
-                    "mx.markdown_text": "# mx.markdown\n\nA comment with **bold**, *italic*, `code` and [links](https://docs.cycling74.com). Double-click to edit, Esc to finish.\n\n1. Numbered lists\n2. - [x] and tasks\n\n| Message | Effect |\n|---|---|\n| `html` | sends the page |\n| `fit` | box height follows the text |\n\n> [!TIP]\n> Links with other targets, such as [help](cycle~.maxhelp), go to the outlet.\n",
+                    "mx.markdown_text": "# mx.markdown\n\nA comment with **bold**, *italic*, `code` and [links](https://docs.cycling74.com). Unlock the patcher and double-click to edit, Esc to finish.\n\n1. Numbered lists\n2. - [x] and tasks\n\n| Message | Effect |\n|---|---|\n| `html` | sends the page |\n| `fit` | box height follows the text |\n\n> [!TIP]\n> Links with other targets, such as [help](cycle~.maxhelp), go to the outlet.\n",
                     "numinlets": 1,
                     "numoutlets": 1,
                     "outlettype": [ "" ],

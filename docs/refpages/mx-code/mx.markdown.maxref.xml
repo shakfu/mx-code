@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<?xml-stylesheet href="./_c74_ref.xsl" type="text/xsl"?>
+
+<c74object name="mx.markdown" module="max" category="U/I">
+	<digest>Markdown comment, shown as a page</digest>
+	<description>A comment that holds GitHub Markdown and shows it as a page. Images load from disk only, relative to <at>file</at> or in the Max search path. Raw HTML is shown as text. The source is saved with the patcher.</description>
+
+	<metadatalist>
+		<metadata name="author">shakfu</metadata>
+		<metadata name="tag">User Interface</metadata>
+		<metadata name="tag">comment</metadata>
+		<metadata name="tag">Markdown</metadata>
+	</metadatalist>
+
+	<inletlist>
+		<inlet id="0" type="message">
+			<digest>Messages and attributes</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id="0" type="message">
+			<digest><m>link</m> and a URL, or <m>html</m> and a page</digest>
+		</outlet>
+	</outletlist>
+
+	<objarglist />
+
+	<methodlist>
+		<method name="(mouse)">
+			<arglist />
+			<digest>Edit, or follow a link</digest>
+			<description>In an unlocked patcher, double-click the page to edit its source in the text field of Max; a click elsewhere shows the page again. With <at>editlocked</at> 1, this also works in a locked patcher, in the themed editor. In a locked patcher, a click on a link sends <m>link</m> and the URL, and opens <m>http</m>, <m>https</m> and <m>mailto</m> links in the browser.</description>
+		</method>
+		<method name="(keyboard)">
+			<arglist />
+			<digest>Edit the source</digest>
+			<description>Esc: show the page. In the split view, or with <at>editlocked</at> 1 in a locked patcher, Cmd+Return (Ctrl+Return on Windows): send <m>html</m> and the page.</description>
+		</method>
+		<method name="set">
+			<arglist><arg name="markdown" type="list" optional="0" /></arglist>
+			<digest>Replace the source</digest>
+			<description>The message becomes the new source.</description>
+		</method>
+		<method name="code">
+			<arglist><arg name="markdown" type="list" optional="0" /></arglist>
+			<digest>Replace the source</digest>
+			<description>Same as <m>set</m>. Accepts the output of <o>mx.code</o>.</description>
+		</method>
+		<method name="html">
+			<arglist />
+			<digest>Send the page</digest>
+			<description>Sends <m>html</m> and a complete HTML page, as one symbol.</description>
+		</method>
+		<method name="fit">
+			<arglist />
+			<digest>Fit the box to the page</digest>
+			<description>Makes the box as tall as the page.</description>
+		</method>
+		<method name="themes">
+			<arglist />
+			<digest>List the presets</digest>
+			<description>Posts the names of the themes, and the one in use, to the Max console.</description>
+		</method>
+	</methodlist>
+
+	<attributelist>
+		<attribute name="view" get="1" set="1" type="symbol" size="1">
+			<digest>What the box shows</digest>
+			<description><m>auto</m> (default): the page, or the source while editing. <m>split</m>: the source on the left, the live page on the right; the source can be edited in a locked patcher. <m>rendered</m>: the page only.</description>
+		</attribute>
+		<attribute name="fontname" get="1" set="1" type="symbol" size="1">
+			<digest>Font of the page</digest>
+			<description>Default Arial.</description>
+		</attribute>
+		<attribute name="bgfill" get="1" set="1" type="int" size="1">
+			<digest>Fill the background of the page</digest>
+			<description>0 (default): transparent, with a text color that suits the patcher background. 1: the background of the theme, which hides patch cords behind the box.</description>
+		</attribute>
+		<attribute name="fitimages" get="1" set="1" type="int" size="1">
+			<digest>Fit images to the page width</digest>
+			<description>0 (default): an image wider than the page is cut off at its right edge. 1: it is scaled down to the width of the page. A smaller image keeps its size.</description>
+		</attribute>
+		<attribute name="editlocked" get="1" set="1" type="int" size="1">
+			<digest>Edit the page in a locked patcher</digest>
+			<description>0 (default): the page is edited only in an unlocked patcher, like <o>comment</o>. 1: in a locked patcher, double-click opens the source in the themed editor. No effect on the split view.</description>
+		</attribute>
+		<attribute name="theme" get="1" set="1" type="symbol" size="1">
+			<digest>Color preset</digest>
+			<description>One of <m>onedark</m> (default), <m>catppuccin</m>, <m>dracula</m>, <m>nord</m>, <m>gruvbox</m>, <m>monokai</m>, <m>solarized</m> and <m>nocolor</m> (no syntax colors). Sets every color attribute.</description>
+		</attribute>
+		<attribute name="fontsize" get="1" set="1" type="float" size="1">
+			<digest>Font size</digest>
+			<description>Size of the page and of the source, 6 to 48. Default 12.</description>
+		</attribute>
+		<attribute name="tabwidth" get="1" set="1" type="int" size="1">
+			<digest>Spaces per indent</digest>
+			<description>1 to 16. Default 4.</description>
+		</attribute>
+		<attribute name="linenumbers" get="1" set="1" type="int" size="1">
+			<digest>Show line numbers</digest>
+			<description>Default 0.</description>
+		</attribute>
+		<attribute name="titlebar" get="1" set="1" type="int" size="1">
+			<digest>Show the title bar</digest>
+			<description>Default 0.</description>
+		</attribute>
+		<attribute name="border" get="1" set="1" type="int" size="1">
+			<digest>Draw the border</digest>
+			<description>0 (default): only while editing in place. 1: always.</description>
+		</attribute>
+		<attribute name="matchbrackets" get="1" set="1" type="int" size="1">
+			<digest>Highlight the matching bracket</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="wrap" get="1" set="1" type="int" size="1">
+			<digest>Wrap long lines of the source</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="blink" get="1" set="1" type="int" size="1">
+			<digest>Flash what was sent</digest>
+			<description>No effect here: this box evaluates nothing. Default 1.</description>
+		</attribute>
+		<attribute name="blinkduration" get="1" set="1" type="int" size="1">
+			<digest>Length of the flash, in ms</digest>
+			<description>No effect here. 50 to 5000. Default 500.</description>
+		</attribute>
+		<attribute name="completion" get="1" set="1" type="int" size="1">
+			<digest>Complete words with Tab</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="autoclose" get="1" set="1" type="int" size="1">
+			<digest>Close brackets and quotes as they are typed</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="readonly" get="1" set="1" type="int" size="1">
+			<digest>Turn editing off</digest>
+			<description>Default 0.</description>
+		</attribute>
+		<attribute name="scrollspeed" get="1" set="1" type="float" size="1">
+			<digest>Scroll speed</digest>
+			<description>0.05 to 50. Default 3.</description>
+		</attribute>
+		<attribute name="file" get="1" set="1" type="symbol" size="1">
+			<digest>File of the source</digest>
+			<description>An absolute path, or a name in the Max search path. When it is found, it replaces the text saved in the patcher.</description>
+		</attribute>
+		<attribute name="autoload" get="1" set="1" type="int" size="1">
+			<digest>Read the file when the patcher opens</digest>
+			<description>Default 1.</description>
+		</attribute>
+		<attribute name="autowrite" get="1" set="1" type="int" size="1">
+			<digest>Write the file after each edit</digest>
+			<description>Default 0.</description>
+		</attribute>
+		<attribute name="bgcolor" get="1" set="1" type="float" size="4">
+			<digest>Background color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="textcolor" get="1" set="1" type="float" size="4">
+			<digest>Text color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="selcolor" get="1" set="1" type="float" size="4">
+			<digest>Selection color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="cursorcolor" get="1" set="1" type="float" size="4">
+			<digest>Caret color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="curlinecolor" get="1" set="1" type="float" size="4">
+			<digest>Line of the caret color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="keywordcolor" get="1" set="1" type="float" size="4">
+			<digest>Headings color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="builtincolor" get="1" set="1" type="float" size="4">
+			<digest>Emphasis color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="functioncolor" get="1" set="1" type="float" size="4">
+			<digest>Function names color</digest>
+			<description>No effect here. RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="typecolor" get="1" set="1" type="float" size="4">
+			<digest>Link text color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="metacolor" get="1" set="1" type="float" size="4">
+			<digest>URLs, code fences and admonitions color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="stringcolor" get="1" set="1" type="float" size="4">
+			<digest>Code color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="escapecolor" get="1" set="1" type="float" size="4">
+			<digest>Backslash escapes color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="numbercolor" get="1" set="1" type="float" size="4">
+			<digest>Task boxes color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="specialcolor" get="1" set="1" type="float" size="4">
+			<digest>Strong emphasis color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="commentcolor" get="1" set="1" type="float" size="4">
+			<digest>Quote markers, rules and struck text color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="bracketcolor" get="1" set="1" type="float" size="4">
+			<digest>Brackets color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="operatorcolor" get="1" set="1" type="float" size="4">
+			<digest>List markers and table lines color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="matchcolor" get="1" set="1" type="float" size="4">
+			<digest>Matching brackets color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="blinkcolor" get="1" set="1" type="float" size="4">
+			<digest>Evaluation flash color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="barcolor" get="1" set="1" type="float" size="4">
+			<digest>Completion popup and status bar color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="barhighlight" get="1" set="1" type="float" size="4">
+			<digest>Status bar highlight color</digest>
+			<description>No effect here: only language editors have a status bar. RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="errorcolor" get="1" set="1" type="float" size="4">
+			<digest>Errors color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+		<attribute name="warningcolor" get="1" set="1" type="float" size="4">
+			<digest>Warnings color</digest>
+			<description>RGBA, 0 to 1. The default comes from <at>theme</at>.</description>
+		</attribute>
+	</attributelist>
+
+	<seealsolist>
+		<seealso name="mx.code" />
+		<seealso name="comment" />
+	</seealsolist>
+</c74object>

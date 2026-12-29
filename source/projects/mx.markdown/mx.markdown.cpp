@@ -4,9 +4,10 @@
  * visible. The page is HTML laid out by litehtml and drawn with jgraphics, so
  * it scales, layers and prints like any other box.
  *
- * Max gives an unlocked box no clicks or keys, except through its own text
- * field. So the box has one: hidden while idle, and with the source, in place
- * of the page, while Max edits it. */
+ * Like comment, the page is edited in place only in an unlocked patcher, unless
+ * @editlocked is on. Max gives an unlocked box no clicks or keys, except through
+ * its own text field. So the box has one: hidden while idle, and with the
+ * source, in place of the page, while Max edits it. */
 
 #include "mxcode/max/mxcode.h"
 
@@ -14,6 +15,7 @@
 #include "ext_systime.h"
 #include "html_view.h"
 #include "markdown.h"
+#include "markdown_syntax.h"
 #include "mxcode/core/paths.h"
 
 #include <algorithm>
@@ -28,7 +30,7 @@ struct t_mxmd {
 	t_symbol *view;
 	t_symbol *fontname;
 	t_symbol *direction;
-	long bgfill;
+	long bgfill, fitimages, editlocked;
 };
 
 t_symbol *s_auto, *s_split, *s_rendered, *s_ltr, *s_rtl;
@@ -42,7 +44,7 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 		md()->view = s_auto;
 		md()->fontname = gensym("Arial");
 		md()->direction = s_auto;
-		md()->bgfill = 0;
+		md()->bgfill = md()->fitimages = md()->editlocked = 0;
 	}
 	~Markdown() override {
 		mView.reset(); /* frees its fonts through this */
@@ -72,7 +74,7 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 			return 0;
 		if (md()->view == s_split)
 			return std::floor(box_w / 2);
-		return md()->view == s_auto && mEditing ? box_w : 0;
+		return editing_locked() ? box_w : 0;
 	}
 
 	void on_focus(bool focused) override {
@@ -82,7 +84,7 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 
 	/* Also while editing in place, to show where the box is. */
 	double border(t_jrgba *c) override {
-		const bool editing = mEditing || mFieldOn;
+		const bool editing = editing_locked() || mFieldOn;
 		if (editing)
 			*c = mxc::color(x, mxc::RoleCaret);
 		else
@@ -136,7 +138,7 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 			if (modifiers & (eRightButton | ePopupMenu))
 				break;
 			mView->down(px, py);
-			if (!mView->over_link() && double_click(pt) && md()->view == s_auto && !x->readonly)
+			if (!mView->over_link() && double_click(pt) && md()->view == s_auto && md()->editlocked && !x->readonly)
 				mEditing = true;
 			mxc::redraw(x);
 			break;
@@ -280,6 +282,7 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 		return t && size > 0 ? std::string(t, strnlen(t, (size_t)size)) : mFieldText;
 	}
 	bool field_editing() const { return field() && object_attr_getlong(field(), gensym("isediting")); }
+	bool editing_locked() const { return mEditing && md()->editlocked && md()->view == s_auto; }
 	bool field_allowed() const { return !x->readonly && md()->view != s_rendered; }
 
 	/* From paint, which Max calls when editing starts and ends; no other event
@@ -361,6 +364,7 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 		mxmd::Style s;
 		s.font = mxc::sym_str(md()->fontname);
 		s.size = std::max(6.0, std::min(48.0, x->fontsize));
+		s.fit_images = md()->fitimages != 0;
 		if (md()->bgfill) {
 			s.text = role(mxc::RoleText);
 			s.link = role(mxc::RoleMatch);
@@ -384,7 +388,8 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 	void prepare(t_object *pv, double w) {
 		const mxmd::Style s = style(pv);
 		const int rev = x->st->ed.revision();
-		const bool hint = x->st->ed.length() == 0 && md()->view == s_auto;
+		const bool editable = !x->readonly && (md()->editlocked || !pv || !patcherview_get_locked(pv));
+		const bool hint = x->st->ed.length() == 0 && md()->view == s_auto && editable;
 		if (rev != mRev || hint != mHint || md()->direction != mDirection || !(s == mStyle)) {
 			mView->set(hint ? "<p>Double-click to write Markdown.</p>" : mxmd::to_html(x->st->ed.text(), direction()),
 					   mxmd::style_sheet(s));
@@ -452,13 +457,14 @@ class Markdown : public mxc::Language, public mxmd::Canvas {
 			jgraphics_rectangle_rounded(mG, rx, ry, w, h, 2 * radius, 2 * radius);
 	}
 
-	mxc::Syntax mSyntax;
+	mxmd::MarkdownSyntax mSyntax;
 	std::map<std::string, t_jsurface *> mImages;
 	std::unique_ptr<mxmd::HtmlView> mView;
 	mxmd::Style mStyle;
 	t_jgraphics *mG = nullptr; /* during paint_aside */
 	int mRev = -1;
-	bool mHint = false, mEditing = false;
+	bool mHint = false;
+	bool mEditing = false;	/* in the themed editor, see @editlocked */
 	t_symbol *mDirection = nullptr;
 	bool mFieldOn = false;	/* Max is editing the text field */
 	bool mResized = false;	/* Max changed the text; the size is not restored yet */
@@ -538,6 +544,16 @@ void init(t_class *c) {
 	CLASS_ATTR_LABEL(c, "bgfill", 0, "Fill Page Background");
 	CLASS_ATTR_STYLE(c, "bgfill", 0, "onoff");
 	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "bgfill", 0, "0");
+
+	CLASS_ATTR_LONG(c, "fitimages", 0, t_mxmd, fitimages);
+	CLASS_ATTR_LABEL(c, "fitimages", 0, "Fit Images to Page Width");
+	CLASS_ATTR_STYLE(c, "fitimages", 0, "onoff");
+	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "fitimages", 0, "0");
+
+	CLASS_ATTR_LONG(c, "editlocked", 0, t_mxmd, editlocked);
+	CLASS_ATTR_LABEL(c, "editlocked", 0, "Edit When Locked");
+	CLASS_ATTR_STYLE(c, "editlocked", 0, "onoff");
+	CLASS_ATTR_DEFAULT_SAVE_PAINT(c, "editlocked", 0, "0");
 }
 
 } // namespace

@@ -23,6 +23,7 @@ struct Style {
 	std::string font = "Arial";
 	double size = 12;
 	mxc::Color text, link;
+	bool fit_images = false; /* scale an image down to the page's width; else it is cut off */
 	bool operator==(const Style &o) const;
 };
 

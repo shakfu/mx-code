@@ -41,6 +41,10 @@ static const ThemeSpec kThemes[] = {
 	{"solarized", "solarizeddark solarised",
 	 "#002b36 #839496 #073642 #93a1a1 #073642 #859900 #b58900 #6c71c4 #268bd2 #cb4b16 #2aa198 #2aa198 "
 	 "#d33682 #cb4b16 #586e75 #93a1a1 #859900 #268bd2@0.35 #b58900@0.35 #00252e #268bd2 #dc322f #b58900"},
+	/* No syntax colors, on neutral greys. Errors and warnings keep theirs. */
+	{"nocolor", "none",
+	 "#1e1e1e #d4d4d4 #4a4a4a #ffffff #282828 #d4d4d4 #d4d4d4 #d4d4d4 #d4d4d4 #d4d4d4 #d4d4d4 #d4d4d4 "
+	 "#d4d4d4 #d4d4d4 #d4d4d4 #d4d4d4 #d4d4d4 #ffffff@0.25 #ffffff@0.30 #181818 #d4d4d4 #f44747 #cca700"},
 };
 
 static Color parse_color(const std::string &tok) {
