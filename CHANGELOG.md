@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
 ### Added
 
 - `mx.markdown`: `@autoclose` also handles `*`, `_`, `~` and the backtick in the themed editor, outside code blocks. Each encloses a selection. Without one, the closing marker appears with the first letter of the word, not with the marker, because until then a `*` may be a list item or a product. A single `~` does not pair, because it is common in paths. An adapter can add such pairs with `Language::type_pair`.
