@@ -2,11 +2,13 @@
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-30
-
 ### Added
 
 - `mx.markdown`: right-to-left text, such as Arabic and Hebrew. With `@direction auto` (default) each block follows its first letter; `ltr` and `rtl` set the whole page. Lists, quotes and tables are mirrored. Code and the source editor stay left to right. Each word is drawn on its own, because Max drops a letter when it draws a whole right-to-left phrase. Tested on macOS only.
+
+## [0.3.0] - 2026-12-30
+
+### Added
 
 - `mx.markdown`: `@autoclose` also handles `*`, `_`, `~` and the backtick in the themed editor, outside code blocks. Each encloses a selection. Without one, the closing marker appears with the first letter of the word, not with the marker, because until then a `*` may be a list item or a product. A single `~` does not pair, because it is common in paths. An adapter can add such pairs with `Language::type_pair`.
 
