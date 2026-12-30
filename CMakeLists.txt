@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)
-project(mx-code VERSION 0.2.0 LANGUAGES C CXX)
+project(mx-code VERSION 0.3.0 LANGUAGES C CXX)
 
 # As a subproject (a host or mx-code-adapters): libraries and the helper only.
 if (CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
